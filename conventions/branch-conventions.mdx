@@ -22,22 +22,24 @@ flowchart LR
   Develop(["develop"])
   Feature(["feature/&lt;issue&gt;-slug"])
   PRDev{"PR to develop"}
-  Promote{"Promotion PR"}
+  PromoteBranch(["promote/&lt;version&gt;"])
+  PromotePR{"Promotion PR to main"}
   Main(["main"])
   Hotfix(["hotfix/slug"])
 
   Develop --> Feature --> PRDev --> Develop
-  Develop --> Promote --> Main
+  Develop -->|release commit| PromoteBranch --> PromotePR --> Main
   Main --> Hotfix --> Main
   Hotfix -.-> Develop
 
   class Develop hop
   class Feature hop
-  class PRDev,Promote gate
+  class PRDev,PromotePR gate
+  class PromoteBranch hop
   class Main sink
   class Hotfix hop
 
-  linkStyle 0,1,2,3,4,5,6 stroke:#4FB3A9,stroke-width:2px;
+  linkStyle 0,1,2,3,4,5,6,7,8 stroke:#4FB3A9,stroke-width:2px;
 ```
 
 ## Which model applies
@@ -70,7 +72,7 @@ Setting `merge_tier` back to `standard` removes the queue ruleset in one apply; 
 | `develop` (git-flow) or `main` (trunk-flow) | The merge queue or native auto-merge | Protected; no direct pushes. |
 | `topic/<name>` | Several agents push directly | Force pushes are blocked; each push runs the fast checks. |
 | `green` | The automation App | Forward only; only the automation App moves it; no deletion. |
-| `promote/<yyyy-mm-dd>` | Unspecified in the sources | Created at the exact commit of the daily promotion; accepted by the main source gate. |
+| `promote/<version>` | The shared promotion workflow | Created at the newest release commit on `develop` that `main` lacks; accepted by the main source gate. |
 | `hotfix/<name>` | Unspecified in the sources | Branches from `main` and targets `main`; accepted by the main source gate. |
 
 ## Topic branches
@@ -87,22 +89,28 @@ first. Each landing is safe to deploy alone.
 
 The branch `green` points at the newest commit of the default branch whose deferred checks and
 reviews have passed. With no deferred pull request since `green`, `green` moves to the new head at
-once. Otherwise the heavy checks for everything changed since `green` run on the new head, and each
-deferred pull request needs a MERGE verdict; then `green` moves. If they fail: a message goes to
-the team chat at once, the CI-fix agent starts, and after 15 minutes a revert pull request is
-opened with `gh pr revert` (label `auto-revert`) and lands through the bot lane. A CHANGES verdict
+once. Otherwise the heavy checks for everything changed since `green` run on the new head.
+Each deferred pull request needs a MERGE verdict. Then `green` moves. If checks fail, a message
+goes to the team chat and the CI-fix agent starts. After 15 minutes, a revert pull request opens
+with `gh pr revert` (label `auto-revert`) and lands through the bot lane. A CHANGES verdict
 after merge reverts at once. `green` only moves forward, and only the automation App moves it.
-Deploys and promotion read `green`, so a red default branch never deploys. First-party references track `main`; see [Dependency automation](/infrastructure/cicd/dependency-automation#first-party-pins).
+Deploys read `green`, so a red default branch never deploys. First-party references track `main`; see [Dependency automation](/infrastructure/cicd/dependency-automation#first-party-pins).
 
 ## Promotion
 
-Every day: if `main` has content that `develop` lacks (an unported hotfix), promotion stops and a
-message is posted. Otherwise the full suite runs on the head of `green`. On success the branch
-`promote/<yyyy-mm-dd>` is created at that exact commit, and a pull request to `main` is opened and
-merges by merge commit; it runs light checks and verifies the full-suite result for its head commit.
-On failure there is no promotion that day; a message is posted and the CI-fix agent starts. The
-main source gate accepts the branches `develop`, `hotfix/<name>` and `promote/<yyyy-mm-dd>`.
-`release-please` keeps its pull request on the default branch, tags releases on `main`, and a person makes major releases. See [CI/CD policy](/infrastructure/cicd/policy) for release rules.
+The shared workflow `_promotion-pr.yml` opens a promotion when a `chore(develop): release X`
+commit lands on `develop`. It also runs on every push to `main` and on the weekly cron. It selects
+`promote/<version>` at the newest release commit on `develop` that `main` lacks. The workflow opens
+a PR from that branch to `main` with title `chore(release): promote <version> to main`. It arms
+auto-merge by merge commit. At most one promotion PR is open. Merging deletes its branch, and the
+resulting push to `main` opens the next promotion.
+
+Promotion PRs get the full CI tier and pass the Main Source Gate, which accepts heads `develop`,
+`hotfix/<name>`, and `promote/<version>`. `develop` stays open to other PRs while a promotion is
+open. Commits merged to `develop` after a release commit wait for the next release commit, so they
+do not reach `main` untagged. `release-please` still tags on `main`; if another release commit is
+waiting, tagging waits for the promotion that carries it. After each promotion, check the content
+at the tag. See [CI/CD policy](/infrastructure/cicd/policy) for release rules.
 
 ## git-flow branch types (repos with `develop`)
 
@@ -204,7 +212,7 @@ The full Conventional Branch spec lives at
 [conventional-branch.github.io](https://conventional-branch.github.io); the commitlint config that
 enforces the matching commit prefixes is
 [@commitlint/config-conventional](https://github.com/conventional-changelog/commitlint/tree/master/%40commitlint/config-conventional).
-Its `hotfix/` type matches the git-flow hotfix branch above. Trunk-flow repos use neither `hotfix/`
+Its `hotfix/` type matches the git-flow hotfix branch described earlier. Trunk-flow repos use neither `hotfix/`
 nor `release/`.
 
 ## What this connects to

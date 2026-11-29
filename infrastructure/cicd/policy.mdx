@@ -44,7 +44,7 @@ signed-commit attribution. This page covers everything else.
 | Merge queue | Heavy checks once on the merged result; verifies the pull request head verdict without a model call. | Not used |
 | After merge | Heavy checks and review for tiny and land-first; post-merge workflow settles deferred items. | Heavy checks and review for tiny and land-first; post-merge workflow settles deferred items. |
 | Nightly | Full matrix and end-to-end tests on branch `green`. | Full matrix and end-to-end tests on branch `green`. |
-| Promotion pull request | Light checks; verifies the full-suite result for its head commit. | Light checks; verifies the full-suite result for its head commit. |
+| Promotion pull request | Full CI tier on the promotion head. | Full CI tier on the promotion head. |
 | Release pull request | Mapped bot checks; no heavy checks. | Mapped bot checks; no heavy checks. |
 
 ## Fast checks
@@ -61,7 +61,7 @@ Heavy checks run on pull requests for standard repositories and in the merge que
 - **guarded:** The full suite runs.
 - **bot:** Checks map to changed files; no verdict runs.
 
-Heavy checks never run on release pull requests, promotion pull requests, label events, or comment events.
+Heavy checks never run on release pull requests, label events, or comment events. Promotion pull requests run the full CI tier.
 
 ## Deferred checks and the branch green
 
@@ -81,8 +81,8 @@ If they fail:
   lands through the bot lane.
 
 A `CHANGES` verdict after merge reverts at once. `green` only moves forward, and only the
-automation App moves it. Deploys, pin bumps, and promotion read `green`, so a red default branch
-never deploys and never spreads.
+automation App moves it. Deploys and pin bumps read `green`, so a red default branch never deploys
+and never spreads. Promotion selection follows the release commit on `develop` that `main` lacks.
 
 ## Required checks
 
@@ -146,7 +146,7 @@ See [No scripts in non-script files](/conventions/no-scripts) for the full rule.
 See [Required checks](#required-checks) for the two required checks.
 
 
-Pull request arming, holds, and merge behavior are documented in [PR conventions](/conventions/pr-conventions).
+The pull request merge lifecycle is documented in [PR conventions](/conventions/pr-conventions).
 
 ## Public projection destination rulesets
 
@@ -203,9 +203,8 @@ flowchart LR
 
 ## Runner choice
 
-Runner selection follows the private pool rule: it admits public repositories only for shared gate and
-post-merge workflows, and only merge queue jobs select it. Public repository pull request jobs use hosted
-runners.
+The private pool admits public repositories only for shared gate and post-merge workflows. Only merge
+queue jobs select it. Public repository pull requests use hosted runners.
 
 ### Ansible checks
 
@@ -220,14 +219,15 @@ inside the same `Merge Gate`. Selector, contract, or required-check failures
 fail that gate. A role without a Molecule scenario may use
 `molecule_contract_filters` only when its contract test runs inside the gate.
 
-Promotion pull requests run light checks and verify the full-suite result for their head commit. The full suite runs on branch `green` before promotion.
+Promotion pull requests run the full CI tier on their head. See [Branch conventions](/conventions/branch-conventions#promotion) for how the shared workflow chooses and opens a promotion.
 
 On normal and guarded changes, Data Contract selects scope from the event and runs independently from shared
 lint. The Merge Gate waits for contract, shared CI, and selected Molecule results. `ansible-proxmox-apps` maps
 its dependency manifest and contract workflows to required contract jobs; its local Molecule harness uses the
 default smoke scenario.
 
-The `_lane.yml` classifier sets each pull request's lane from its files, size, labels, and author. Ansible scenario selection maps heavy checks to changed paths; guarded changes run the full suite.
+The `_lane.yml` classifier sets each pull request's lane from its files and size plus its labels and author.
+Ansible scenario selection maps heavy checks to changed paths; guarded changes run the full suite.
 
 The `ansible-proxmox-ai` router contract uses bounded batches and retains
 every declared playbook. Its selector derives groups from the manifest and
