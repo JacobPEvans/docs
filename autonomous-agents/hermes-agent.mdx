@@ -1,49 +1,44 @@
 ---
 title: "Self-hosted AI agent"
-description: "The NousResearch Hermes Agent runs autonomously in the homelab: a self-improving agent with persistent memory, driven by a local GPU model."
+description: "Hermes runs homelab agents as locked profiles with routed model and tool access."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
 The homelab runs the **[NousResearch Hermes Agent](https://github.com/nousresearch/hermes-agent)**
-as a standing, autonomous service. It is a self-improving agent that creates skills
-from experience, keeps persistent memory across sessions, and runs scheduled work
-on its own.
-
-This is **not** the [Self-hosted ChatGPT](/local-llm/overview) serving stack. That
-serves a model for chat. This *is* an agent, and it *uses* a local model as its brain.
+as a service for locked agent profiles. Each profile has its own folder, router
+key, API value, and fixed tool list. The router sends its model requests to
+local models.
 
 ## How it runs
 
 A dedicated LXC on the AI VLAN runs the `hermes gateway` daemon under systemd
-(`Restart=on-failure`). The gateway drives the built-in **cron** scheduler and the
-**Kanban** task board, so the agent keeps working unattended: no laptop, no cloud.
+(`Restart=on-failure`). A Hermes gateway serves the service profiles. Hermes cron
+runs schedules from Git, calls the agent through the router, and delivers the
+answer. The work runs unattended: no laptop, no cloud. The
+[runtime page](/autonomous-agents/runtime) documents profile rendering,
+schedules, and source checks.
 
-- **Brain:** an always-on local GPU model (OpenAI-compatible), so the agent never
-  depends on an external API or a sleeping laptop. The brain is a **single
-  resident model** served behind the router and selected at runtime, so
-  re-pointing it needs no rebuild and no agent restart. It
-  runs with **thinking ON** and carries sampling guardrails for quantized brains.
-- **Memory:** the built-in `MEMORY.md` / `USER.md`, stored under `$HERMES_HOME`
-  on a dedicated volume that is snapshotted and replicated off-node, plus the
-  **Hindsight** provider: a separate self-hosted service the agent reaches over
-  the network rather than an in-process store. Recall runs on some turns, not
-  all, so a healthy service does not show that memory works.
+- **Model:** an always-on local model (OpenAI-compatible), selected at runtime
+  through the router and served behind it, so re-pointing needs no rebuild and no
+  agent restart. It runs with **thinking ON** and carries sampling guardrails
+  for quantized brains.
+- **Memory:** Hermes built-in memory files are off. A profile with a bank uses
+  the memory service; its bank holds conventions only. The **Hindsight**
+  provider is a separate self-hosted service the agent reaches over the network
+  rather than an in-process store. Recall runs on some turns, not all, so a
+  healthy service does not show that memory works. See
+  [Operating profiles](/autonomous-agents/hermes-operating-profiles).
 - **Containment:** the LXC is the blast-radius boundary, with deliberately narrow
-  egress. Within one agent, named *profiles* scope which tools and credentials a
-  job gets. It is a tool/credential boundary, not an OS sandbox: every profile runs as
-  the same user in the same container, and the profiles of one agent share the
-  same memory, except a profile that names its own bank (the Splunk profile
-  does). See [Operating profiles](/autonomous-agents/hermes-operating-profiles).
+  egress. Each locked profile has a fixed tool list and router identity. Profile
+  configuration is a tool/credential boundary, not an OS sandbox: every profile
+  runs as the same user in the same container, and the profiles of one agent
+  share the same memory, except a profile that names its own bank.
 
 ## More than one agent
 
-The homelab runs more than one independent Hermes agent identity side by side.
-Each has its own container and memory bank. Its Slack app and credentials are
-also separate, so one agent's state never leaks into another's. The primary identity is
-`hermes`; a second, purpose-built identity (`donna`) runs the same way. New
-identities are declared, not layered on top of an existing one. See
-[Operating profiles](/autonomous-agents/hermes-operating-profiles) for how a single
-agent's tools/credentials are further scoped by profile underneath that.
+Service agents run as profiles in one service guest. Identity assistants keep
+their own guests. Their measured placement and replica targets are listed in
+the Hermes host page.
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -56,38 +51,49 @@ flowchart TB
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  subgraph HermesC["hermes: own container, Slack app, memory"]
-  HD[default]
-  HS[splunk-admin]
-  HH[homelab-admin]
-  HG[github-maint]
+  subgraph Service["Service guest"]
+    Gateway[Hermes gateway]
+    Profiles[Locked service profiles]
   end
-  subgraph DonnaC["donna: own container, Slack app, memory"]
-  DD[default]
+  subgraph Identities["Identity guests"]
+    Donna[Donna]
+    Private[Private assistant]
+    Pepper[Pepper]
+    Vizzy[J-vizzy]
   end
+  Gateway --> Profiles
 
-  classDef container fill:#0B1D2A,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+  classDef host fill:#0B1D2A,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
   classDef profile fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
 
-  class HermesC,DonnaC container
-  class HD,HS,HH,HG,DD profile
+  class Service,Identities host
+  class Gateway,Profiles,Donna,Private,Pepper,Vizzy profile
 ```
 
-No arrow connects the two containers in the preceding diagram, and that is the
-point. Separate agents share no memory, credentials, or Slack channel.
+The service profiles share one gateway. Identity assistants keep their own
+guest boundary, their own memory bank, and their own Slack app and credentials,
+so one agent's state never leaks into another's. New identities are declared,
+not layered on top of an existing one.
 
 ## Reaching it
 
-You can reach it headless. SSH in and run `hermes` for the terminal UI, or drive
-it through its gateway. You can also talk to it in **Slack**, the wired-in
-messaging gateway (Socket Mode) and the sole chat platform in front of it today.
-
-The optional Web Dashboard runs as a separate service. It is published only through
-the homelab's TLS reverse proxy and uses the same identity provider as the
-other browser UIs. Keep webhook and API paths separate from the interactive route:
-those machine clients use their own signed or bearer credentials.
+Hermes supports headless operation and Slack messaging. You can reach it
+headless: SSH in and run `hermes` for the terminal UI, or drive it through its
+gateway. You can also talk to it in **Slack**, the wired-in messaging gateway
+(Socket Mode) and the sole chat platform in front of it today. The Hermes
+dashboard shows one agent's setup and runs. The optional Web Dashboard runs as a
+separate service. It is published only through the homelab's TLS reverse proxy
+and uses the same identity provider as the other browser UIs. Keep webhook and
+API paths separate from the interactive route: those machine clients use their
+own signed or bearer credentials. The UI guest also holds the Paperclip fleet
+board, which starts runs on request. The
+control layer owns these views.
 
 ## Configuring it
+
+Git declares each profile. The renderer writes its router key, API value,
+model alias, and fixed tools into the profile folder. A profile with a memory
+bank uses the memory service; built-in memory files are off.
 
 Everything is in `$HERMES_HOME/config.yaml`, set non-interactively
 with `hermes config set <key> <value>`:
@@ -98,10 +104,6 @@ model:
   default: <model>
   base_url: 'http://<gpu-host>:11434/v1'
   api_mode: chat_completions
-memory:
-  provider: hindsight         # separate self-hosted service, reached over the network
-agent:
-  max_turns: 90               # budget: caps a runaway loop
 ```
 
 Switch models anytime with `hermes model`; check memory with `hermes memory status`.
@@ -117,8 +119,7 @@ is pinned to a commit and checked before it installs.
 
 | Plugin | Purpose | Status |
 | --- | --- | --- |
-| Hindsight | Memory provider for recall across sessions. | Live |
-| Agent-to-agent (A2A) | Inbound calls through the gateway, with per-peer tokens and an audit log. | Live (inbound) |
+| Memory service | Profile bank for conventions. | Live |
 | Guardrails | Blocks tool calls outside each profile's allowed actions. | Declared |
 
 The declared Guardrails plugin is not confirmed live.
@@ -157,6 +158,16 @@ They then wait for a normal scheduled delivery before declaring the incident
 resolved. This last check proves the complete scheduler-to-messaging path rather
 than only proving that configuration rendered successfully.
 
+## Scheduled work
+
+Git declares each Hermes cron row. The row calls `agent-<name>` through the
+router and delivers the answer. Use `hermes cron run <name>` to fire a job at
+once. `hermes cron doctor` exits non-zero when a run or delivery fails. See
+[Runtime](/autonomous-agents/runtime) for the schedule and source contract.
+
+The tracker board bridge is a separate intake path. Task intake
+holds its poll interval, task states and bridge credential lifecycle.
+
 ## LLM knowledge base (second brain)
 
 The Hermes agent runs the bundled `llm-wiki` skill to build and maintain an interlinked Markdown
@@ -167,8 +178,8 @@ YAML frontmatter, `[[wikilinks]]`, and a tag taxonomy for structure.
 
 The system keeps an `index.md` catalog and an append-only `log.md`, and lints for orphans, broken
 links, stale content, and source drift (tracked via SHA256 hashes). The wiki lives on the agent's
-persistent, snapshotted storage, with a nightly job running lint and health checks. "Compile
-knowledge once, reuse often": it provides inspectable Markdown instead of opaque memory.
+persistent, snapshotted storage, with a nightly job running lint and health checks. The wiki is a
+source corpus; profile memory stays in the memory service.
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -223,16 +234,14 @@ flowchart LR
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  Brain[LLM Router Brain] --> LLMWiki[llm-wiki]
+  Brain[Local model through router] --> LLMWiki[llm-wiki]
   Brain --> SplunkMCP[Splunk MCP]
   Brain --> Context7[Context7 MCP]
   Brain --> GitHubApp[GitHub App docs-PRs]
-  Brain --> GitHubIssues[GitHub issues/projects]
-  Brain --> Codex[Codex escalation]
 
   class Brain ai
-  class LLMWiki,SplunkMCP,GitHubApp,GitHubIssues hop
-  class Context7,Codex external
+  class LLMWiki,SplunkMCP,GitHubApp hop
+  class Context7 external
 
   linkStyle 0,1,2,3,4,5 stroke:#4FB3A9,stroke-width:2px;
 ```
@@ -246,9 +255,7 @@ flowchart LR
   workstation harnesses use the same Splunk service identity.
 - **Context7 MCP**: A hosted MCP connection at `https://mcp.context7.com/mcp` for up-to-date
   library/framework documentation. Credentials raise rate limits; the auth header is rendered only when a credential is present.
-- **GitHub issues/projects**: The agent interacts with GitHub via a custom skill (REST for issues,
-  GraphQL for Projects v2, with guardrails). This is powered by a scoped, short-lived GitHub App
-  installation token for issues and Projects v2. No personal access token remains anywhere in this
-  system.
-- **Codex escalation**: For tasks beyond the local brain's reach, the agent can escalate to an
-  external frontier coding model (Codex).
+- **Vikunja tasks**: Hermes uses routed clerk profiles for work tracking. Vikunja
+  remains the task tracker of record.
+- **GitHub App**: Documentation pull requests use a scoped GitHub App path. Agent
+  model calls continue through the local router.

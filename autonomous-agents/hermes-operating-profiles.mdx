@@ -1,12 +1,39 @@
 ---
 title: "Hermes operating profiles"
-description: "How a Hermes agent scopes tools and credentials per job with worker profiles and a card-filing orchestrator."
+description: "The shared prompt opening and memory-service rules for every Hermes profile."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
-See [Self-hosted AI agent](/autonomous-agents/hermes-agent) for the container
-and multi-agent picture this page sits underneath. This page covers what
-happens *inside* one agent.
+The [runtime page](/autonomous-agents/runtime) defines how a locked Hermes
+profile is rendered and called. This page owns the shared prompt opening and
+profile memory rules.
+
+## Shared prompt opening
+
+The prompt pack manifest entry named `base` supplies one shared base text. The
+role fetches the pack at a pinned commit and checks the base checksum before
+writing a soul.
+
+Every profile on every Hermes identity starts with the same base, byte for
+byte. The base is at most 1,200 characters, so each profile shares the same
+local-model prefix cache.
+
+The role writes `SOUL.md` in this order:
+
+1. The shared base text.
+2. One blank line.
+3. The profile's own soul, starting with the agent-kind fragment and then its
+   own text.
+
+## Profile memory
+
+Every rendered profile config sets both Hermes built-in memory switches to
+`false`. A profile with a bank uses the memory service as its provider. The
+bank holds conventions only.
+
+A nightly cleanup runs on a local model and removes memories that are not
+conventions. Old local memory files stay in a retired folder under the Hermes
+home. None is deleted.
 
 ## What a profile is
 
@@ -23,11 +50,11 @@ get it. There is no fallback to the shared value. A job needing a tool must
 have that tool named on its assignee's profile, or the worker runs without it.
 
 **The isolation boundary is tools and credentials, not memory.** Profiles of
-one agent read and write the same memory bank by default. This is deliberate: it is what
-lets a `default`-profile job recall a card's findings after its assignee
-moves. But it also means a narrowly scoped profile can still recall anything
-any other profile of that bank ever wrote. Profile scoping is not a data
-boundary. Each tracker clerk declares its own Hindsight bank in context
+one agent read and write the same memory bank by default. This is deliberate:
+it is what lets a `default`-profile job recall a card's findings after its
+assignee moves. But it also means a narrowly scoped profile can still recall
+anything any other profile of that bank ever wrote. Profile scoping is not a
+data boundary. Each tracker clerk declares its own Hindsight bank in context
 mode (automatic recall and retain, no memory tools); `semaphore-converge`
 keeps no memory.
 
@@ -36,11 +63,7 @@ per-directory files. It is keyed by the agent's id, not sub-keyed by profile.
 So a profile resolves to its agent's bank unless its entry sets
 `memory_bank_id`. The `splunk-admin` profile sets it, so every Splunk job
 shares one Splunk bank. On the agent that owns the Splunk system, that bank is
-the agent's own bank.
-The built-in `MEMORY.md` / `USER.md` files described in
-[Self-hosted AI agent](/autonomous-agents/hermes-agent) live in each profile's
-own `HERMES_HOME` and are not the shared surface. Separate agents derive
-separate banks and share nothing.
+the agent's own bank. Separate agents derive separate banks and share nothing.
 
 ## Kanban worker outcomes
 
@@ -58,31 +81,45 @@ Choosing a profile is the default action for new recurring work, not an
 advanced option. `default` is correct only for cross-domain, board-meta, or
 write-bearing GitHub work.
 
-| Profile | Mission | Has | Must not have | Plugins (target) |
-| --- | --- | --- | --- | --- |
-| `default` | Cross-domain, board-meta, write-bearing GitHub | Configured default tools | — | Tracing, memory, guardrails |
-| `splunk-admin` | Read-only SIEM: search, alert, report. **Target:** moves to the agent that owns the Splunk system. | Splunk + docs MCP, a Splunk-monitoring skill | GitHub, incident-ticketing, other tools | Tracing, memory, guardrails |
-| `homelab-admin` | Incidents + fabric health | Docs MCP, an incident-ticketing skill | Splunk, GitHub, other tools | Tracing, memory, Home Assistant (read and notify), guardrails |
-| `github-maint` | Read-only repo review + proposals | Docs MCP, a GitHub-issues skill, a **read-only** token | GitHub writes: no issues opened, no PRs filed, no comments posted | Tracing, memory, guardrails |
+- **`default`**
+  - Mission: Cross-domain, board-meta, or write-bearing GitHub.
+  - Has: Configured default tools.
+  - Must not have: —
+  - Plugins (target): Tracing, memory, guardrails.
+- **`splunk-admin`**
+  - Mission: Read-only SIEM: search, alert, report. **Target:** moves to the agent that owns the Splunk system.
+  - Has: Splunk + docs MCP, a Splunk-monitoring skill.
+  - Must not have: GitHub, incident-ticketing, other tools.
+  - Plugins (target): Tracing, memory, guardrails.
+- **`homelab-admin`**
+  - Mission: Incidents + fabric health.
+  - Has: Docs MCP, an incident-ticketing skill.
+  - Must not have: Splunk, GitHub, other tools.
+  - Plugins (target): Tracing, memory, Home Assistant (read and notify), guardrails.
+- **`github-maint`**
+  - Mission: Read-only repo review + proposals.
+  - Has: Docs MCP, a GitHub-issues skill, a **read-only** token.
+  - Must not have: Every GitHub write: no issues opened, no PRs filed, no comments posted.
+  - Plugins (target): Tracing, memory, guardrails.
 
 The plugin names, their status, and the packaging rules are in the
 [Hermes plugins](/autonomous-agents/hermes-agent#plugins) section.
 
-
 `github-maint` is the one profile whose headline constraint is enforced by a
-credential rather than by tool availability. Every write call fails at the API. Its output leaves through Slack and a
-Kanban card, never a direct repository write.
+credential rather than by tool availability. Every write call fails at the API.
+Its output leaves through Slack and a Kanban card, never a direct repository write.
 
 Adding a new profile means scoping it by what it must **not** reach, not by
 what it might someday need. A new capability is a new profile decision, not
 a widened existing one.
 
-
 ## See also
 
-See Clerk agents for the narrow tracker profiles and how they are enabled.
-A clerk profile is locked. Each tracker clerk declares its own Hindsight bank in context mode (automatic recall and retain, no memory tools); `semaphore-converge` keeps no memory.
-None of them use the shared memory bank that this page describes.
+See Clerk agents for the narrow tracker
+profiles and how they are enabled. A clerk profile is locked. Each tracker
+clerk declares its own Hindsight bank in context mode (automatic recall and
+retain, no memory tools); `semaphore-converge` keeps no memory. None of them
+use the shared memory bank that this page describes.
 
 <CardGroup>
 <Card
@@ -90,5 +127,15 @@ None of them use the shared memory bank that this page describes.
   icon="robot"
   href="/autonomous-agents/hermes-agent">
   The container, brain, and multi-agent picture this page sits underneath.
+</Card>
+</CardGroup>
+
+## Related pages
+
+<CardGroup>
+<Card
+  title="Runtime"
+  href="/autonomous-agents/runtime">
+  Profile rendering, schedules, and Git source checks.
 </Card>
 </CardGroup>

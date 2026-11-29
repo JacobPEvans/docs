@@ -526,7 +526,8 @@
               "github/apps/jacobs-agent-smith",
               "github/apps/jacobs-hermes-agent",
               "github/apps/jacobpevans-github-actions",
-              "github/apps/jacobpevans-autonomous-agents"
+              "github/apps/jacobpevans-autonomous-agents",
+              "github/apps/jacobpevans-claude-admin"
             ]
           }
         ]
