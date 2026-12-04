@@ -121,7 +121,7 @@ after its input update and normal rebuild.
 bunx oh-my-openagent doctor        # exit 0; deprecation notices expected
 bunx lazycodex-ai doctor           # exit 0
 codex plugin list                  # omo@sisyphuslabs installed, enabled
-opencode run -m openai/gpt-5.6-luna-fast "say ok"   # header shows Sisyphus
+opencode run "say ok"   # header shows the configured model for the selected role
 ```
 
 A real `opencode run` prints `Sisyphus - ultraworker · <model>` when the
@@ -134,5 +134,5 @@ Its `doctor` command flags the installer-generated `models[]` arrays as
 invalid and warns against the documented `model`/`fallback_models` shape. Its
 own `config migrate` is a no-op. Either shape loads (exit 0); the normalized shape
 avoids the startup-blocking warnings. Model IDs in generated chains can also
-drift behind the live provider catalog (for example `gpt-5-nano`). Fallback
-chains absorb it at runtime.
+drift behind the live provider catalog. Fallback chains absorb that drift at
+runtime.

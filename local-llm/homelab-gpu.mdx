@@ -23,8 +23,9 @@ and fan requests out by tier:
 - **Router capabilities**: `small`, `medium`, `large`, `embed`, and `ocr`.
   Within each capability, the router selects eligible deployments in registry
   order.
-- **CPU candidate**: `qwen3.5-9b` belongs to `small` at order 3. The router
-  omits it while its CPU backend group is absent.
+- **CPU candidate**: a `small` role candidate sits at order 3. The router
+  omits it while its CPU backend group is absent. See the router role map
+  for current assignments.
 - **A free hosted tier**, reachable through a stable handle only for keys with
   an explicit cloud grant. The underlying model lives in provider configuration
   rather than in anything committed here. See
@@ -105,7 +106,7 @@ Technitium and carries the wildcard certificate, so it is HTTPS end to end.
 | --- | --- | --- |
 | LiteLLM router pool | Stateless proxies hold the model table, tier fallbacks, and the heavy-backend bearer | `https://llm.<domain>/v1` (pooled) |
 | GPU deployments | Eligible members of the `small` and `medium` capabilities | via the router |
-| CPU candidate (9-billion-parameter model) | `qwen3.5-9b` in `small`, order 3; omitted without a backend | not routed |
+| CPU candidate | `small` role, order 3; omitted without a backend | not routed |
 | `llm-light` | CPU deployment for the `embed` capability | via the router |
 | free hosted tier | Reached through a stable handle only for keys with an explicit cloud grant; not an automatic fallback | via the router |
 | paid providers | Reached through configured fallback or an explicit model identifier, only for keys with an explicit cloud grant | via the router |
