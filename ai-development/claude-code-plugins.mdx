@@ -24,7 +24,7 @@ Claude Code plugin API.
 - Enables `jpe-ai-delegation` for every session through the core plugin category. Its current routing
   policy lives on [Model routing](/ai-development/model-routing).
 - Includes the `bash -c` removal permission judge; failures leave the permission dialog
-  ([hook](https://github.com/dryvist/claude-code-plugins/blob/main/jpe-ai-delegation/hooks/register.ts#L98-L105))
+  ([hook](https://github.com/dryvist/claude-code-plugins/blob/main/jpe-ai-delegation/hooks/register.ts))
 - Houses **agents** with focused tool allowlists for delegated work (Explore, Plan, code-reviewer)
 - Houses **hooks** that enforce conventions automatically (style, permissions, no-skip patterns)
 - Composes with [Shared instructions](/ai-development/ai-assistant-instructions) for the rules layer

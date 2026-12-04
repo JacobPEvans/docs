@@ -42,7 +42,7 @@ The reliable command-line path for a Gemini review is Google's **Antigravity `ag
 
 ```sh
 agy models   # list what's available
-agy --model "Gemini 3.1 Pro (High)" \
+agy --model "MODEL_ASSIGNED_TO_REVIEWER_ROLE" \
   --add-dir /path/to/plan-dir \
   --add-dir /path/to/repo \
   --print-timeout 6m \
@@ -50,18 +50,18 @@ agy --model "Gemini 3.1 Pro (High)" \
 ```
 
 - `-p` runs one non-interactive prompt; `--add-dir` grants read access to the
-  files it must see; `--model` picks the tier.
+  files it must see. Set `--model` from the current reviewer role; see
+  AI direction.
 - It is read-only without `--dangerously-skip-permissions`, so it can't
   modify anything.
 
 <Warning>
 
-**Use the strong reasoner, not a flash tier.**
+**Use the strong-reasoning reviewer role.**
 
-A flash-tier Gemini model runs, but it can hallucinate on a factual review. For
-example, it might claim a current tool "doesn't exist" or is deprecated. A
-stale-cutoff small model isn't reliable for this task. Use the
-strongest reasoning tier available (for example `Gemini 3.1 Pro (High)`).
+A flash-tier model can hallucinate on a factual review. Use the strongest
+reasoning tier assigned to the reviewer role. See
+AI direction for the current assignment.
 </Warning>
 
 ## Local model: direct HTTP call
@@ -83,13 +83,13 @@ curl -sf "${LITELLM_LOCAL_BASE_URL%/}/v1/models" | jq -r '.data[].id'
 <Tip>
 **Call the local model directly**
 
-Use the real served model id and send the review prompt straight to the
+Use the `small` role and send the review prompt straight to the
 OpenAI-compatible endpoint:
 
 ```sh
 curl -sf "${LITELLM_LOCAL_BASE_URL%/}/v1/chat/completions" \
   -H 'Content-Type: application/json' \
-  -d '{"model":"mlx-community/Qwen3-30B-A3B-Instruct-2507-4bit",
+  -d '{"model":"small",
        "max_tokens":1600,"temperature":0.3,
        "messages":[{"role":"system","content":"..."},
                    {"role":"user","content":"...plan..."}]}' \
@@ -101,7 +101,7 @@ curl -sf "${LITELLM_LOCAL_BASE_URL%/}/v1/chat/completions" \
 <Note>
 **Ground the small model**
 
-A local model with 30 billion parameters can confidently claim current tools
+A local small-role model can confidently claim current tools
 "don't exist." Stale-cutoff cloud models can do the same. Name current tools in
 the system prompt to ground the review. For example: *"Claude Code, Codex CLI,
 and Gemini CLI are all real, current tools."*
@@ -113,7 +113,7 @@ and Gemini CLI are all real, current tools."*
 | --- | --- | --- |
 | Codex | `codex` plugin (`/codex-review`) | ChatGPT-backed sessions reject explicit model overrides: omit the parameter |
 | Gemini | Antigravity `agy` CLI, `-p` + `--add-dir` | Flash tiers hallucinate on factual review: use the strongest reasoning tier |
-| Local model | Direct HTTP call to the OpenAI-compatible endpoint | Confirm the serving daemon is up; use the real served model id |
+| Local model | Direct HTTP call to the OpenAI-compatible endpoint | Confirm the serving daemon is up; use the `small` role |
 
 ## Where to go next
 
