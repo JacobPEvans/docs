@@ -110,10 +110,10 @@ primary key.
 | When are static IPs used? | The exception only: core network gear and servers that must be reachable before DNS is up |
 | What must every guest have? | A hostname: the requirement the whole model rests on |
 
-### Deterministic MACs pin the reservations
+### Hostname-derived MACs pin the reservations
 
 "DHCP-first" does not mean "random address." A guest can still get a **stable** address. The
-trick is to make the MAC deterministic and let a DHCP reservation do the pinning:
+trick is to derive the MAC from the hostname and let a DHCP reservation do the pinning:
 
 1. The guest is declared `dhcp: true`; its identity is its FQDN, never an octet.
 2. Its MAC is **derived from the hostname**: the locally administered prefix `02:` followed by

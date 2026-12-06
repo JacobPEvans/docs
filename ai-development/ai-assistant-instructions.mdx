@@ -12,7 +12,7 @@ Shared instructions for every agent tool.
 
 `ai-assistant-instructions` points to
 the shared instruction tree in
-[`ai-llm-prompts/auto-ai-agent/instructions/`](https://github.com/JacobPEvans-ai/ai-llm-prompts/tree/main/auto-ai-agent/instructions/).
+[`ai-llm-prompts/auto-ai-agent/instructions/`](https://github.com/jpe-ai-agents/ai-llm-prompts/tree/v1/auto-ai-agent/instructions/).
 The catalog is the current source for shared agent instructions.
 
 ## What it does
@@ -30,11 +30,12 @@ cover commit conventions, no-scripts, diagramming, CI/CD policy, OpenTofu check 
 Nix package placement, and scrubbed values. See [Conventions](/conventions/overview) for
 the full set.
 
-Situational agent guidance ships as on-demand skills in
-[claude-code-plugins](/ai-development/claude-code-plugins) instead of always-loaded
-rules. Examples include pre-commit architecture, the Nix tool policy, and shared-workflow
-org references. This keeps the per-session footprint focused on voice, tool use,
-skill-execution integrity, and repository-local routing.
+Situational agent guidance ships as on-demand skills. Claude Code-specific
+skills and hooks live in [claude-code-plugins](/ai-development/claude-code-plugins);
+cross-harness private skills use Nix-delivered skill groups. Examples of
+plugin skills include pre-commit architecture, the Nix tool policy, and
+shared-workflow org references. This keeps the per-session footprint focused
+on voice, tool use, skill-execution integrity, and repository-local routing.
 
 The [default development loop](/architecture/ai-pipeline) is intentionally lightweight.
 It gathers enough context, chooses the simplest verifiable path, implements the smallest
@@ -110,7 +111,7 @@ This repository points to the shared instructions in the prompt catalog. The cur
 <Steps>
 <Step title="Use the shared bundle">
 Read the current files in
-[`auto-ai-agent/instructions/`](https://github.com/JacobPEvans-ai/ai-llm-prompts/tree/main/auto-ai-agent/instructions/).
+[`auto-ai-agent/instructions/`](https://github.com/jpe-ai-agents/ai-llm-prompts/tree/v1/auto-ai-agent/instructions/).
 The `instructions` flake package renders the files for each tool.
 </Step>
 <Step title="Follow catalog releases">
@@ -149,7 +150,7 @@ consumers pin the shared instruction package.
 <Card
   title="Current instruction source"
   icon="github"
-  href="https://github.com/JacobPEvans-ai/ai-llm-prompts/tree/main/auto-ai-agent/instructions">
+  href="https://github.com/jpe-ai-agents/ai-llm-prompts/tree/v1/auto-ai-agent/instructions">
   Shared agent instructions and on-demand rules.
 </Card>
 </CardGroup>

@@ -325,7 +325,8 @@ refused, not paged to disk.
 <Note>
   `kvLayers` is the count of layers that actually hold a KV cache, not the total
   layer count. A hybrid-attention model charges KV only for its full-attention
-  layers. `qwen3-next-80b` runs 12 full-attention layers of 48, so its KV costs
+  layers. The hybrid-attention entry in the [shared model catalog](https://github.com/jpe-ansible/homelab-contracts/tree/main/ansible/roles/llm_model_catalog/files)
+  runs 12 full-attention layers of 48, so its KV costs
   about 24 KiB/token. That's cheaper than a dense 30 B at about 96 KiB/token,
   despite the far larger weights. Read `kvLayers` from the model's
   architecture; never assume it equals the depth.

@@ -30,6 +30,9 @@ rules are all declared as Nix data. Nix pins the version in `flake.lock`, rolls 
 - **Tool discovery pinned on.** `ENABLE_TOOL_SEARCH` defaults to `true`, the always-defer
   setting, rather than the `auto:N` threshold that never deferred on a large context
   window.
+- **Settings you can lock.** `programs.claude.readOnlySettings.enable` links `settings.json`
+  from the Nix store instead of merging it into a writable file. It is off by default. See
+  [read-only settings](https://github.com/jpe-nix/nix-claude-code/blob/develop/docs/read-only-settings.md).
 - **Built on Anthropic's spec.** Reads `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json` per the upstream contract, with no proprietary formats.
 
 ## How it fits

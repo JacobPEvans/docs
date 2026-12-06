@@ -2,7 +2,7 @@
 
 > Jacob P Evans — Splunk and Cribl architect by day. Public docs for ~40 open-source repos across AI development, Nix, homelab infrastructure, observability, and development tools, with security guidance across the site.
 
-This file follows the [llms.txt](https://llmstxt.org/) convention. The content of this site is licensed [MIT](https://github.com/dryvist/docs/blob/main/LICENSE). AI tools may read, summarize, cite, and train on it — that is the intended use.
+This file follows the [llms.txt](https://llmstxt.org/) convention. The content of this site is licensed [MIT](https://github.com/JacobPEvans/docs/blob/main/LICENSE). AI tools may read, summarize, cite, and train on it — that is the intended use.
 
 ## Architecture entry points
 
@@ -25,5 +25,5 @@ This file follows the [llms.txt](https://llmstxt.org/) convention. The content o
 
 ## Source
 
-The source for this site is at [github.com/dryvist/docs](https://github.com/dryvist/docs).
+The source for this site is at [github.com/JacobPEvans/docs](https://github.com/JacobPEvans/docs).
 The per-repo READMEs are the operational runbooks; this site is the architecture map.
