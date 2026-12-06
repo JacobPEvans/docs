@@ -44,11 +44,9 @@ same data, to predict the next several positions. The draft comes from the
 target's own learned distribution, so acceptance is structurally higher.
 
 On MLX, that head ships as a **separate Hub artifact**. It uses the standalone
-drafter format the server expects, and loads as the draft model beside the
-target:
-
-- `lukaskremla/Qwen3.8-27B-MTP-6bit-MLX`: the extracted MTP tensors
-- `mlx-community/Qwen3.8-27B-MTP-{4bit,8bit,mxfp4,bf16}`: MTP-bearing targets
+drafter format the server expects and loads as the draft model beside the target.
+The [model roster](https://github.com/dryvist/ansible-proxmox-ai/tree/develop/llm-models.d)
+owns which drafter and target artifacts are currently available.
 
 <Note>
   The drafter is quantized **independently of the target**. A 6-bit drafter

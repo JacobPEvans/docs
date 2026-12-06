@@ -6,8 +6,8 @@ page_type: "reference"
 {/* projected from the authoring site; do not edit here */}
 One public catalog owns Dryvist-authored prompt text. Runtime repositories own schedules, credentials, deployment IDs, and app logic.
 
-[`JacobPEvans-ai/ai-llm-prompts`](https://github.com/JacobPEvans-ai/ai-llm-prompts) is the canonical prompt catalog. See its
-[latest release](https://github.com/JacobPEvans-ai/ai-llm-prompts/releases/latest) for outside use. First-party pins follow the
+[`jpe-ai-agents/ai-llm-prompts`](https://github.com/jpe-ai-agents/ai-llm-prompts) is the canonical prompt catalog. See its
+[latest release](https://github.com/jpe-ai-agents/ai-llm-prompts/releases/latest) for outside use. First-party pins follow the
 [dependency automation policy](/infrastructure/cicd/dependency-automation#first-party-pins).
 
 ## Catalog layout
@@ -27,7 +27,7 @@ in `auto-ai-agent/instructions/` with OKF metadata. The flake package named
 Agent definitions live in `agents/` and use the shared rendering template.
 Definitions name a job and tier; the router selects a model from the declared
 role and policy. Follow the catalog's
-[agent standards](https://github.com/JacobPEvans-ai/ai-llm-prompts/blob/main/auto-ai-agent/instructions/agentsmd/rules/on-demand/agent-standards.md).
+[agent standards](https://github.com/jpe-ai-agents/ai-llm-prompts/blob/v1/auto-ai-agent/instructions/agentsmd/rules/on-demand/agent-standards.md).
 
 The Dify render also generates `agents/dify/manifest.json`, sorted by name with
 one entry for each DSL. Each entry records the relative path and SHA-256 hash.
@@ -37,7 +37,7 @@ Importers can use it at a pinned catalog commit to verify each downloaded DSL.
 
 Public rules name integration roles, such as incident tracker, task tracker,
 private docs site, secret store, credential delivery, and notification target.
-The catalog's [example role map](https://github.com/JacobPEvans-ai/ai-llm-prompts/blob/main/agentsmd/docs/tool-role-map.example.md)
+The catalog's [example role map](https://github.com/jpe-ai-agents/ai-llm-prompts/blob/v1/auto-ai-agent/instructions/agentsmd/docs/tool-role-map.example.md)
 pairs those roles with sample products.
 
 Instruction-behavior changes ship through `feat:` or `fix:` commits. A `docs:`
@@ -57,10 +57,11 @@ render contract and strip frontmatter when the prompt says `frontmatter: strip`.
 
 ## Consumption contract
 
-The repository exposes one Nix package per catalog directory plus a combined default package. A consumer selects its package with the `green` ref:
+The repository exposes one Nix package per catalog directory plus a combined default package. A consumer reads the
+catalog at its current major version tag. Replace `<major>` with that major version:
 
 ```nix
-inputs.ai-llm-prompts.url = "github:JacobPEvans-ai/ai-llm-prompts?ref=green";
+inputs.ai-llm-prompts.url = "github:jpe-ai-agents/ai-llm-prompts?ref=v<major>";
 ```
 
 The flake lock holds the exact commit.
@@ -73,13 +74,13 @@ The [`.github-ai` repository](https://github.com/JacobPEvans/.github-ai) reads i
 <Card
   title="Browse the catalog"
   icon="book"
-  href="https://github.com/JacobPEvans-ai/ai-llm-prompts/blob/main/index.md">
+  href="https://github.com/jpe-ai-agents/ai-llm-prompts/blob/v1/index.md">
   Directory indexes for the prompt catalog.
 </Card>
 <Card
   title="AI workflows"
   icon="github"
   href="/automation/repos/ai-workflows">
-  How reusable workflows render pinned automation prompts.
+  How reusable workflows render automation prompts.
 </Card>
 </CardGroup>

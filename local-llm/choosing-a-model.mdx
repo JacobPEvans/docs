@@ -47,8 +47,8 @@ whole "second machine = bigger model" argument rests on.
 
 Two limits on it, both from the paper itself. The word is "**almost** universally
 optimal", and the metric is **zero-shot accuracy only**. The model families—BLOOM,
-OPT, NeoX/Pythia, and GPT-2—predate Llama. None of the heavily over-trained
-modern models this result is routinely applied to were in the sweep.
+OPT, NeoX/Pythia, and GPT-2—predate Llama. The sweep included none of the heavily
+over-trained models used to justify that conclusion today.
 
 ### Refinements, not refutations
 
@@ -61,21 +61,21 @@ pretraining data. It states: "the degradation introduced by post-training
 quantization increases as models are trained on more data, eventually making
 additional pretraining data actively harmful."
 
-The scope is the part to hold onto. From the paper: "We fit on over 465
-pretraining runs and validate our predictions on model sizes up to **1.7B
-parameters** trained on up to **26B tokens**." It also says "Our model sizes are
-relatively small because we train up to a very high D/N ≈ 10³ to study data
-scaling" and "We train only two model sizes at 26B due to compute constraints."
+The scope is the part to hold onto. The paper reports fitting over 465
+pretraining runs and validating predictions on model sizes up to 1.7 B
+parameters trained on up to 26 B tokens. The paper explains that its model
+sizes are relatively small because it trains up to a very high D/N ≈ 10³ to
+study data scaling. It also reports training only two model sizes at 26 B due
+to compute constraints.
 Applying that to a 100–235 B MoE trained on tens of trillions of tokens is
 **extrapolation across four orders of magnitude**, not a measurement.
 
 **Kim et al., ["Not All Bits Are Equal: Scale-Dependent Memory Optimization
 Strategies for Reasoning Models"](https://arxiv.org/abs/2510.10964)** is blunter.
-Verbatim:
+Figure 1 gives a concrete example:
 
-> Notably, the 8B model in 8-bit consistently outperforms the 14B model in 4-bit
-> (Figure 1) … Such findings are in direct contrast to Dettmers & Zettlemoyer
-> (2023).
+Figure 1 shows the 8 B model in 8-bit consistently outperforming the 14 B model
+in 4-bit, contrary to Dettmers & Zettlemoyer (2023).
 
 Four qualifications, all from the paper:
 
@@ -86,10 +86,10 @@ Four qualifications, all from the paper:
    argument gets applied to was never tested.
 3. **Two reasoning benchmarks only**—AIME25 and GPQA-Diamond.
 4. **The mechanism is KV cache, not weight damage.** The abstract says the
-   universal 4-bit prescription "fails for reasoning models, where the KV cache
-   rather than model size can dominate memory," and quantifies it: "a Qwen3-4B
-   model with 4-bit weights occupies 2.49 GB, but its KV cache for a 32k-token
-   generation requires 4.42 GB (≈1.8× the weights)." That mechanism is the
+   universal 4-bit prescription can fail for reasoning models when KV cache,
+   rather than model size, can dominate memory. The paper gives `Qwen3-4B` as an
+   example: its 4-bit weights occupy 2.49 GB, while its KV cache for a 32k-token
+   generation requires 4.42 GB (≈1.8× the weights). That mechanism is the
    subject of [its own section
    below](#kv-cache-is-a-budget-line-not-a-rounding-error). On a stack where you
    cannot quantize the cache at all, it bites harder.
@@ -113,7 +113,7 @@ LLMs"](https://developers.redhat.com/articles/2024/10/17/we-ran-over-half-millio
 (2024-10-17) reports two figures. On OpenLLM v1: "all quantization schemes—regardless
 of model size—recover over 99% of the average score achieved by the unquantized
 baseline." On v2: "close to 99% … with all models maintaining at least 96%
-recovery." Llama-3.1-405B was in the sweep.
+recovery." `Llama-3.1-405B` was in the sweep.
 
 The article's prose gives no per-model 405 B number. Those numbers are in the
 figures and in the peer-reviewed companion, ["'Give Me BF16 or Give Me Death'?
@@ -143,7 +143,7 @@ significant (≥5%)". On MMLU, "all other quantization schemes exhibit large num
 of flips (up to 13.6%)"; on GSM8k, "12–30%."
 
 Worked rows from their Table 5 (MMLU 5-shot, accuracy change / flip rate):
-Llama2-7b-chat SmoothQuant W8A8 = −2.36% / **13.62%**; Llama2-70b-chat BnB W4A4 =
+`Llama2-7b-chat` SmoothQuant W8A8 = −2.36% / **13.62%**; `Llama2-70b-chat` BnB W4A4 =
 −0.78% / **5.65%**. The one scheme that escapes is GPTQ W8A16, at 0.26–0.60%
 flips. That is itself an 8-bit-weight result, and the single strongest piece of
 evidence in this set for 8-bit over 4-bit.
@@ -276,9 +276,9 @@ flag. [PR #1295](https://github.com/ml-explore/mlx-lm/pull/1295) is frequently
 cited as the fix. **It is not.** It is +17/−0 across three files, still open, and
 its own body says:
 
-> This PR doesn't fix #1293 directly — the marker detection works correctly on
-> current `main` for the public mlx-community Qwen 3.5/3.6 variants — but it
-> would have prevented the issue from being filed.
+The PR's body says it does not fix #1293 directly: marker detection works on
+current `main` for public mlx-community Qwen 3.5/3.6 variants. It also says the
+PR would have prevented the issue from being filed.
 
 What it adds is an `INFO` log naming the detected parser at model load. That is
 genuinely useful. It converts a silent failure into a visible one, but it
@@ -313,8 +313,8 @@ benchmark anything.
 
 | Behavior | How you control it | Verified example |
 | --- | --- | --- |
-| Thinking, switchable off | A chat-template variable | Qwen3's `enable_thinking`. The Qwen3-32B template emits an empty `<think>\n\n</think>` block when it is false; the card states that with `enable_thinking=False` the `/think` and `/no_think` soft switches stop working entirely. |
-| Non-thinking by design | Nothing to do | Qwen3-235B-A22B-Instruct-2507 and Qwen3-Coder-480B-A35B-Instruct both state: "This model supports only non-thinking mode and does not generate `<think></think>` blocks in its output." |
+| Thinking, switchable off | A chat-template variable | `Qwen3`'s `enable_thinking`. The `Qwen3-32B` template emits an empty `<think>\n\n</think>` block when it is false; the card states that with `enable_thinking=False` the `/think` and `/no_think` soft switches stop working entirely. |
+| Non-thinking by design | Nothing to do | `Qwen3-235B-A22B-Instruct-2507` and `Qwen3-Coder-480B-A35B-Instruct` both state: "This model supports only non-thinking mode and does not generate `<think></think>` blocks in its output." |
 | Mandatory, interleaved | Not controllable | MiniMax-M2. |
 
 The MiniMax case deserves care, because it is the one most often overstated. The
@@ -369,7 +369,7 @@ The leading `2` counts the key cache and the value cache. **It is already in the
 formula. Do not apply it a second time.** That is the single most common error
 here, and it silently doubles every figure downstream.
 
-Worked example with Llama-3.3-70B: `num_hidden_layers` 80,
+Worked example with `Llama-3.3-70B`: `num_hidden_layers` 80,
 `num_key_value_heads` 8, `head_dim` 128, `max_position_embeddings` 131072. These
 values are identical across three independent mirrors of the config, since Meta's
 own repo is gated. **At bf16, so `bytes_per_element` = 2:**
@@ -388,7 +388,7 @@ is the line item people forget.
 
 Two published results set the range. DeepSeek-V2's multi-head latent attention
 (MLA) compresses the KV cache into a low-rank latent vector. The paper reports a
-**93.3% KV cache reduction** versus DeepSeek 67B
+**93.3% KV cache reduction** versus `DeepSeek 67B`
 ([arXiv:2405.04434](https://arxiv.org/abs/2405.04434)). The Jamba paper's Table 1
 puts KV cache at 256K context at 128 GB for LLaMA-2 and 32 GB for Mistral and
 Mixtral. Jamba needs only **4 GB** ([arXiv:2403.19887](https://arxiv.org/abs/2403.19887)).
@@ -399,7 +399,7 @@ at bf16**, the same spread shows up in shipping models:
 | Model | Attention layers | `kv_heads` | `head_dim` | Bytes/token (bf16) |
 | --- | --- | --- | --- | --- |
 | GLM-4.7 | 92 of 92 | 8 | 128 | 376,832 B = 0.359 MiB |
-| Llama-3.3-70B | 80 of 80 | 8 | 128 | 327,680 B = 0.313 MiB |
+| `Llama-3.3-70B` | 80 of 80 | 8 | 128 | 327,680 B = 0.313 MiB |
 | MiniMax-M2.7 | 62 of 62 | 8 | 128 | 253,952 B = 0.242 MiB |
 | Qwen3-Coder-Next | **12 of 48** | 2 | 256 | 24,576 B = 0.023 MiB |
 
@@ -416,7 +416,7 @@ formula, not 48. Miss that key and you overestimate its cache by 4×.
   hand—silently doubles a row. A review pass alone does not catch it.
 
   The cheapest check that catches it: **pick a row you trust and scale by the
-  ratio.** GLM-4.7 and Llama-3.3-70B have identical `kv_heads` and `head_dim`, so
+  ratio.** GLM-4.7 and `Llama-3.3-70B` have identical `kv_heads` and `head_dim`, so
   GLM's figure must be exactly `80 / 92` of Llama's: 0.3125 × 92/80 = 0.359 MiB.
   It is. MiniMax-M2.7 has *fewer* layers than Llama with the same head geometry,
   so its figure **must** come out below 0.3125 MiB. Any answer higher than that is
@@ -464,13 +464,12 @@ A model *released* at MXFP4, FP8, or through quantization-aware training was
 trained or post-trained at that precision. Running it there is faithful to the
 published weights. There is no third-party lossy step in between.
 
-The `openai/gpt-oss-120b` card states it directly (verified verbatim,
+The `openai/gpt-oss-120b` card describes its MXFP4 weights (checked on
 2026-07-27):
 
-> **MXFP4 quantization:** The models were post-trained with MXFP4 quantization of
-> the MoE weights, making `gpt-oss-120b` run on a single 80GB GPU (like NVIDIA
-> H100 or AMD MI300X) and the `gpt-oss-20b` model run within 16GB of memory. All
-> evals were performed with the same MXFP4 quantization.
+The card says post-training MXFP4 quantization lets `gpt-oss-120b` run on one
+80 GB GPU, such as an NVIDIA H100 or AMD MI300X. It also says `gpt-oss-20b` fits
+within 16 GB of memory and that every evaluation used the same quantization.
 
 That second sentence is the important one. The published benchmark numbers *are*
 the MXFP4 numbers. There is no higher-precision baseline being degraded.
@@ -548,8 +547,8 @@ effective bits per weight ≈ bits + 32 / group_size
 ```
 
 Measured on the Hub, 2026-07-27, for the same base model. The
-[Qwen3-30B-A3B-Instruct-2507 card](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507)
-states "Number of Parameters: 30.5B in total and 3.3B activated." The bf16
+[`Qwen3-30B-A3B-Instruct-2507` card](https://huggingface.co/Qwen/Qwen3-30B-A3B-Instruct-2507)
+reports 30.5 B parameters in total and 3.3 B activated parameters. The bf16
 artifact lands at 16.02 bits per weight against that figure, which corroborates
 both the count and the method:
 
@@ -581,12 +580,12 @@ poster)—the paper that introduces the **ACBench** benchmark—reports:
 > degrades real-world application accuracy by 10%–15%.
 
 Its scope, stated plainly because it constrains how far the number travels:
-models from Gemma-2B up to Qwen2.5-32B. Quantization used **GPTQ, AWQ, and
+models from `Gemma-2B` up to `Qwen2.5-32B`. Quantization used **GPTQ, AWQ, and
 SmoothQuant** (plus Magnitude, SparseGPT, and Wanda pruning). **No MoE models
 appear in the paper at all, and neither does MLX.** So nothing here transfers to
 an MLX affine quant or a MoE architecture without an assumption the paper does not
 support. The 1–3% / 10–15% figures are also abstract-level roll-ups. Individual
-results are far worse, including a compressed Qwen2.5-3B showing "catastrophic
+results are far worse, including a compressed `Qwen2.5-3B` showing "catastrophic
 performance collapse in GSM8K reasoning (61% → 11%)."
 
 The preceding flip result from Dutta et al. is the second direction: aggregate
@@ -618,7 +617,7 @@ two complete copies of the same weights in different shard layouts (15 files
 at the root, 7 more under `original/`), each 60.77 GiB. Both index files
 declare `total_size: 65248815744` (60.77 GiB). Sum blindly and you double it.
 
-Shard counts lie too: those root shards are numbered `00000`–`00014`. That
+Shard counts lie too: those root shards are numbered `00000` through `00014`. That
 is **15 files** in a naming scheme that says `of-00014`. Trust the declared
 `total_size`, not the filename arithmetic. (Summed file bytes run slightly
 higher than `total_size` (77,440 bytes here) because file bytes include
