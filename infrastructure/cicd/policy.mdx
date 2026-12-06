@@ -312,6 +312,12 @@ caller.
   close, so the close event joins the PR's concurrency group and cancels review work still queued or
   running for that PR. On a close without merge the final `AI Merge Gate` check fails, so a closed,
   unreviewed commit never holds a passing gate; on a merged close it stays skipped.
+  A cancelled run stops at once: the policy gate and final gate jobs run on `!cancelled()`, so they
+  still report a failed review but never queue for a runner after a cancel.
+- **Post-merge improvers.** Non-blocking improvers that run on a default-branch push use one
+  `concurrency` group per repository and branch with `cancel-in-progress: false`. A burst of merges
+  collapses to one running and one pending run; a pending run that a newer push replaces is not
+  reviewed on its own. `docs-drift` is keyed this way.
 
 ### Flake input freshness
 
