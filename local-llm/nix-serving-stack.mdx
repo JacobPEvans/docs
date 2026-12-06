@@ -146,7 +146,7 @@ across every upgrade the machine ever takes, so a grant made once holds.
 <Warning>
   The consequence is a hard authoring rule. **Every shipped shell script must
   parse under the platform shell**, which on macOS is bash 3.2. That's a release
-  predating most of what modern shell tutorials assume. This is not a style
+  predating many tutorials written for newer shells. This is not a style
   preference. A script using a newer construct does not fail loudly at deploy
   time. It fails at runtime, in a background job, in a way that reads as a
   hardware or network problem.
@@ -226,8 +226,8 @@ for MLX values; the router and serving roles project root or backend-profile
 values from the same source. Their checks fail if rendered limits disagree.
 The Nix hosts derive their serving from these shared inputs:
 
-- the server catalog is the `27B` dense model, `MiMo-9B`, and an OCR swap model on the
-  server class;
+- the server-class model roster is in
+  [llm-models.d](https://github.com/dryvist/ansible-proxmox-ai/tree/develop/llm-models.d);
 - the preload list, resident-worker count, and role-to-id registry come from
   the map; per-model concurrency defaults come from the shared catalog, with
   host-specific `modelConcurrency` overrides;

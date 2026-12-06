@@ -34,6 +34,22 @@ record cluster dimensions. MoE rows include `moe_cpu_offload` and
 [schema guide](https://github.com/dryvist/mlx-benchmarks/blob/main/docs/schema.md)
 and [campaign dimensions](https://github.com/dryvist/mlx-benchmarks/blob/main/docs/campaign-dimensions.md).
 
+## Qwen4 results (2026-12-05)
+
+The public dataset contains 24 `Qwen4-35B-A3B` result sets. Studio single-stream
+decode reached 67 tok/s, within the posted Apple-silicon range of 57–91 tok/s
+for Qwen4. GPU eight-stream aggregate throughput ranged from 71–115 tok/s.
+
+GPU single-stream measurements were 11.5 and 23.1 tok/s while other slots were
+busy, so they are not clean single-stream results. Posted single-stream figures
+for comparable cards are 140–220 tok/s; the current results do not establish a
+clean GPU single-stream comparison.
+
+Quality results were 0.78 on minerva_math500, 0.97–0.98 on gsm8k, and 0.80–0.84
+on mbpp. Tool-calling tests passed. The Qwen model card publishes none of those
+task results, so the dataset records local measurements rather than model-card
+comparisons. See the [Qwen4 result sets](https://huggingface.co/datasets/JacobPEvans/mlx-benchmarks).
+
 ## What it does
 
 - Defines **envelope v1** in `schema.json`: the authoritative, versioned contract every published shard validates against.

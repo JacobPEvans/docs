@@ -19,12 +19,12 @@ surface; the ticket is the truth.
 
 ## The operating contract
 
-Agents follow one deterministic contract so incidents stay clean and a person is
+Agents follow one consistent contract so incidents stay clean and a person is
 never overwritten.
 
 | Rule | What it means |
 | --- | --- |
-| **Deterministic dedup** | Every finding gets a stable key built from its source, rule, and the one entity it is about, normalized so the same problem always produces the same key. The agent searches for an open ticket by that key before creating one; a match is appended to, never duplicated. |
+| **Stable-key deduplication** | Every finding gets a stable key built from its source, rule, and the one entity it is about, normalized so the same problem always produces the same key. The agent searches for an open ticket by that key before creating one; a match is appended to, never duplicated. |
 | **Severity mapping** | The monitoring layer's severity maps straight to ticket priority, so an alert's urgency carries through to the queue. |
 | **Auto-managed lifecycle** | Tickets the agent opens are tagged as agent-managed. After recovery is confirmed and the problem stays quiet for a defined window, the agent closes the ticket itself. |
 | **Yield to humans** | The instant a person touches a ticket (a comment, a state change, or taking ownership), the agent drops its claim and never changes that ticket's state again. |

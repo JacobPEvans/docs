@@ -1,6 +1,6 @@
 ---
 title: "Backends and tool calling"
-description: "Why the Apple Silicon stack runs vllm-mlx, how other MLX and GGUF servers compare, and why tool-calling reliability matters more than raw speed."
+description: "Why the Apple Silicon stack used vllm-mlx, how other MLX and GGUF servers compare, and why tool-calling reliability matters more than raw speed."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
@@ -16,9 +16,10 @@ doesn't drift. That was the reasoning for running `vllm-mlx`.
 **Historical: vllm-mlx is retired**
 
 `vllm-mlx` was removed from [`nix-ai`](/nix/nix-ai) on 2026-10-02. The active
-backend is `mlx_lm.server`. The comparison below records why `vllm-mlx` was
-chosen and is kept as history. For current serving, see
-[How the Nix stack serves a model](/local-llm/nix-serving-stack).
+Mac backend is oMLX 0.8.5, which serves `Qwen4-35B-A3B`. The comparison below
+records why `vllm-mlx` was chosen and is kept as history. For current serving,
+see [How the Nix stack serves a model](/local-llm/nix-serving-stack) and the
+shared model roster.
 </Warning>
 
 ## The landscape
