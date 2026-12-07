@@ -90,7 +90,12 @@ commit on `develop` that `main` lacks.
 The required merge-gate check is `gate / Merge Gate`. Repository-owned jobs appear in `gate.needs`, and the
 gate runs only when none of them fail or are cancelled. Repositories not yet converted require the name
 `Merge Gate` from a separate summary job. [GitHub org governance](/infrastructure/repos/tofu-github)
-documents where each owner configures its required check. The
+documents where each owner configures its required check.
+
+The merge automation judges the newest gate run that was not skipped, which is the highest check-run id.
+That run must conclude `success`. A failed or cancelled gate run in any check suite still blocks. The
+same rule covers the repository `Merge Gate` fallback for release and promotion pull requests. The
+judgment lives in [`merge.js`](https://github.com/JacobPEvans/.github-ai/blob/main/.github/scripts/pr-reconcile/merge.js). The
 Live at Head decision defines the break-glass path.
 
 The `AI Merge Gate` check runs on the pull request head and is posted by the reviewer App. The
@@ -137,6 +142,11 @@ Conventional Commits and the no-emoji rule for commit subjects live in
   default-branch runs.
 - **Matrix:** Pull request matrices are small (oldest and newest Python; Linux only for Nix). The full matrix and end-to-end tests run in the nightly full suite on branch `green`.
 - **Cache:** The shared Molecule workflow exposes `galaxy_cache_enabled`, `galaxy_cache_prefix`, and `galaxy_cache_restore_prefix` controls.
+- **uv cache:** Every `astral-sh/setup-uv` step in the shared workflows (`_ansible-ci.yml`,
+  `_molecule.yml`, `_python-ci.yml`, `_python-security.yml`, and `_zizmor.yml`) restores its cache on
+  every run and saves it only on a push to the repository's default branch, through the `save-cache`
+  input. A cache saved on a pull request ref is readable only by that pull request, and per-PR caches
+  would exhaust the repository's Actions cache quota.
 - **Aggregate:** The gate aggregate uses the maintained action `re-actors/alls-green`: a mapped job that is skipped fails the gate.
 
 ## Prefer native CI/CD constructs
@@ -314,6 +324,14 @@ caller.
   unreviewed commit never holds a passing gate; on a merged close it stays skipped.
   A cancelled run stops at once: the policy gate and final gate jobs run on `!cancelled()`, so they
   still report a failed review but never queue for a runner after a cancel.
+- **Label events.** A `labeled` or `unlabeled` event starts a review only when the label is one of
+  the five verdict override labels: `policy-gate-override`, `leak-review-override`,
+  `security-review-override`, `semantic-review-override`, and `code-review-override`. Any other label
+  event joins its own concurrency group and skips every job, so it cancels nothing and starts no
+  review. The rules live in
+  [`_ai-merge-gate.yml`](https://github.com/JacobPEvans/.github-ai/blob/main/.github/workflows/_ai-merge-gate.yml)
+  and its OIDC variant. `edited`, `synchronize`, and the other pull request events behave as before.
+  The semantic rubric reads the title and body, so an edit still re-reviews.
 - **Post-merge improvers.** Non-blocking improvers that run on a default-branch push use one
   `concurrency` group per repository and branch with `cancel-in-progress: false`. A burst of merges
   collapses to one running and one pending run; a pending run that a newer push replaces is not
