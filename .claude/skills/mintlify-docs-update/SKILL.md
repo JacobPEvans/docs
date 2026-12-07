@@ -42,9 +42,7 @@ These repos must NOT get a page on the public docs site. Filter the enumerated l
 | --- | --- |
 | `terraform-aws-bedrock` | Test/playground project; not part of the homelab story. |
 | `terraform-aws-static-website` | Being replaced by this docs site itself. |
-| `VisiCore_App_for_AI_Observability` | Work-related — kept out of personal docs. |
-| `VisiCore_TA_AI_Observability` | Work-related — kept out of personal docs. |
-| (any other repo under the `visicore` org) | Work-related — kept out of personal docs. |
+| any repo under a `vct-*` org or another work organization | Work-related — kept out of personal docs. |
 
 Hard rule: when in doubt, do not add the page. Ask the author first.
 
