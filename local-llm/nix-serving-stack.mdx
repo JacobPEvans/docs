@@ -231,8 +231,8 @@ The Nix hosts derive their serving from these shared inputs:
 - the preload list, resident-worker count, and role-to-id registry come from
   the map; per-model concurrency defaults come from the shared catalog, with
   host-specific `modelConcurrency` overrides;
-- the MacBook host file targets a 15 GiB per-worker memory limit; this host
-  change is still pending;
+- the MacBook host file sets a 12 GiB per-worker memory limit for its mlx-lm
+  server, verified in its live launch agents on 2026-12-11;
 - `vllm-mlx` is removed, and its options now fail with a removal message.
 
 
