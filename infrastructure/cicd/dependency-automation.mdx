@@ -134,6 +134,10 @@ Internal repositories owned by `JacobPEvans`, `JacobPEvans-*`, `dryvist`, and
 an exact version or commit SHA for these repositories. Renovate does not pin
 digests for these owners.
 
+New repositories use the moving major ref `v0`. Internal consumers keep that
+floating ref; they do not pin a commit SHA or an exact `vX.Y.Z` tag.
+
+
 ## Nix flake locks
 
 Nix-specific Renovate settings live in the shared
