@@ -91,7 +91,8 @@ the base never replaces it. `scripts/generate-overlay.sh` produces the gitignore
 
 <Steps>
 <Step title="Activate the dev shell">
-`cd ~/git/orbstack-kubernetes/main && direnv allow`. Provides kubectl, kubectx, helm, kustomize, kubeconform, kube-linter, conftest, pluto, k9s, stern, kind, jq, yq.
+From the repository root, run `direnv allow`. The shell provides kubectl, kubectx, helm,
+kustomize, kubeconform, kube-linter, conftest, pluto, k9s, stern, kind, jq, and yq.
 </Step>
 <Step title="Verify deployment">
 Run `make status`.
