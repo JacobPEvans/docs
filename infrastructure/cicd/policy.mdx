@@ -194,8 +194,10 @@ different head message does not match the skip.
 The shared `_tofu-ci.yml` workflow passes `GITHUB_TOKEN` to TFLint plugin
 initialization.
 
-See [Dependency automation](/infrastructure/cicd/dependency-automation) for the current shared
-workflow source and consumer config rules.
+Generic gates (CI gate, disclosure, markdown lint, zizmor, release, org index, and OpenHands review)
+stay in `JacobPEvans/.github@v1`. Ansible-specific CI lives only in `jpe-ansible/.github`; see
+[Ansible checks](#ansible-checks). See
+[Dependency automation](/infrastructure/cicd/dependency-automation) for consumer config rules.
 
 ### Workflow Policy
 
@@ -228,8 +230,13 @@ queue jobs select it. Public repository pull requests use hosted runners.
 
 ### Ansible checks
 
-Every Ansible repository calls `JacobPEvans/.github` for lint, change detection, and Molecule selection. The
-selector maps Molecule checks to changed paths. Heavy checks run on pull requests for standard repositories
+Every Ansible-specific CI definition lives only in `jpe-ansible/.github`. Collection repositories call
+`jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0`. The
+[`STANDARD.md`](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md) in that repository defines
+the Ansible standard. `jpe-ansible` uses `main` only, with no `develop` branch; every change reaches
+`main` through a pull request whose required checks pass.
+
+The selector maps Molecule checks to changed paths. Heavy checks run on pull requests for standard repositories
 and in the merge queue for hot repositories; `preflight` can run them early on hot repositories.
 
 The selector fails closed on an unmapped path. An unmapped `.github/` path may
@@ -274,8 +281,9 @@ Compare queue and execution durations instead of skipped-job counts.
 
 ### Shared Molecule workflow
 
-The reusable [`_molecule.yml@v1` workflow](https://github.com/JacobPEvans/.github/blob/main/.github/workflows/_molecule.yml)
-runs the caller repository's Molecule scenarios. The caller owns scenario filters, required gates,
+The shared Molecule workflow lives in `jpe-ansible/.github`, which owns all Ansible-specific CI
+definitions. Collection repositories call `_collection-ci.yml@v0`; see
+[Ansible checks](#ansible-checks). The caller owns scenario filters, required gates,
 and repository-specific checks. All `workflow_call` inputs are optional; the source defines their
 types and defaults.
 
@@ -345,7 +353,7 @@ documents the freshness input and repository opt-in.
 
 ### Secret scans
 
-The reusable [`_ci-gate.yml` workflow in `dryvist/.github`](https://github.com/dryvist/.github/blob/main/.github/workflows/_ci-gate.yml)
+The reusable [`_ci-gate.yml` workflow in `JacobPEvans/.github`](https://github.com/JacobPEvans/.github/blob/v1/.github/workflows/_ci-gate.yml)
 runs two secret scanners, gitleaks and trufflehog, on every pull request. Path filters do not apply
 to them.
 Each scanner checks only the commits the pull request adds (`base..head`), so existing history

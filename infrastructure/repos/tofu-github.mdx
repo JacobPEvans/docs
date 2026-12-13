@@ -8,20 +8,20 @@ import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
 Org rulesets defined once, in code, instead of click-ops repeated across every repo.
 
-<RepoMeta language="HCL" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/tofu-github" />
+<RepoMeta language="HCL" status="active" lastActive="this week" repoUrl="https://github.com/JacobPEvans/tofu-github" />
 
-`tofu-github` puts the `dryvist` GitHub organization's rulesets under OpenTofu, applied through the same
+`JacobPEvans/tofu-github` puts enterprise GitHub organizations' rulesets under OpenTofu, applied through the same
 Terrakube workspace pattern as the rest of the homelab. GitHub doesn't auto-inherit CI or branch-protection
-config across repos. Org rulesets let dryvist define this once and apply it to every repo automatically.
+config across repos. Org rulesets define this once and apply it to repositories automatically.
 
 ## What it manages
 
 - **Push protection.** A hard ceiling on file size and a banned-extension list, enforced at the git layer (no workflow run) on every repo and ref.
-- **Branch protection.** The org [branch rules](https://github.com/dryvist/tofu-github/blob/main/rulesets-branch-protection.tf)
-  and [git-flow rules](https://github.com/dryvist/tofu-github/blob/main/rulesets-gitflow.tf) keep required
+- **Branch protection.** The org [branch rules](https://github.com/JacobPEvans/tofu-github/blob/main/rulesets-branch-protection.tf)
+  and [git-flow rules](https://github.com/JacobPEvans/tofu-github/blob/main/rulesets-gitflow.tf) keep required
   signatures, branch-name patterns, Conventional Commits rules, and no bypass. They do not require review
   threads to be resolved.
-- **Docs publication.** The separate [docs-publisher ruleset](https://github.com/dryvist/tofu-github/blob/main/docs-publisher.tf)
+- **Docs publication.** The separate [docs-publisher ruleset](https://github.com/JacobPEvans/tofu-github/blob/main/docs-publisher.tf)
   guards the public docs repo; see [Generated projection](/conventions/generated-projection) for the
   first-publication approval.
 - **Upstream forks.** Their rulesets are unchanged. A fork of a third-party project sets `upstream_fork: true` in
@@ -29,7 +29,7 @@ config across repos. Org rulesets let dryvist define this once and apply it to e
   fork is exempt from them. Its default branch still requires a PR, allows merge commits only, and
   blocks deletion and force-push.
 - **Review gate.** The ruleset accepts the AI Merge Gate check only from the reviewer App. No person reviews before merge.
-- **Markdown lint.** Requires the markdownlint workflow (defined once in the org's `.github` repo) to pass on every ref of every repo, with new repos exempted until their default branch exists.
+- **Markdown lint.** Requires the shared markdownlint workflow from `JacobPEvans/.github@v1` to pass on every ref of every repo, with new repos exempted until their default branch exists.
 - **Code scanning.** An org ruleset requires CodeQL results on the default branch and `main`
   of every public, unarchived, non-fork repository in the org. The same set gets its CodeQL
   default setup from this repo. A repository that changes from private to public gets secret scanning,
@@ -38,7 +38,7 @@ config across repos. Org rulesets let dryvist define this once and apply it to e
 - **Default branch.** A git-flow repository gets `develop` as its default branch. When the branch is already
   the default, a data-driven import block adopts it into state and OpenTofu makes no call.
 - **Repository family.** `family` is an optional single-select repository property. Only a repository whose `repos.yml` entry sets a `family` receives a value. All others stay unset.
-- **Labels.** [`labels.yml`](https://github.com/dryvist/tofu-github/blob/main/labels.yml) is the one
+- **Labels.** [`labels.yml`](https://github.com/JacobPEvans/tofu-github/blob/main/labels.yml) is the one
   label definition, and OpenTofu applies it to every unarchived repo, forks included. A `moved`
   block moves the label state to the org-wide resource address. A data-driven import block adopts labels that already exist on a repo, matched case-insensitively by name, and creates the rest.
 - **Repo settings.** Every unarchived repo is governed by default: auto-merge on, delete-branch-on-merge
@@ -61,7 +61,7 @@ clicked.
 
 | Upstream | Downstream |
 | --- | --- |
-| Explicitly approved `tofu apply` in Terrakube | Every repo in the `dryvist` org, at the ruleset layer |
+| Explicitly approved `tofu apply` in Terrakube | Registered enterprise repositories, at the ruleset layer |
 
 <RepoFit>
 Org-wide GitHub governance only: rulesets, required workflows, labels, and repo settings.
@@ -73,7 +73,7 @@ policy](/infrastructure/cicd/policy) for that layer.
 
 <Steps>
 <Step title="Clone and enter the dev shell">
-`git clone git@github.com:dryvist/tofu-github.git && cd tofu-github && direnv allow`
+`git clone git@github.com:JacobPEvans/tofu-github.git && cd tofu-github && direnv allow`
 </Step>
 <Step title="Required environment">
 - `TF_CLOUD_HOSTNAME`: workspace hostname.
@@ -108,7 +108,7 @@ policy](/infrastructure/cicd/policy) for that layer.
 <Card
   title="Source on GitHub"
   icon="github"
-  href="https://github.com/dryvist/tofu-github">
+  href="https://github.com/JacobPEvans/tofu-github">
   Ruleset definitions, config thresholds, full README.
 </Card>
 </CardGroup>
