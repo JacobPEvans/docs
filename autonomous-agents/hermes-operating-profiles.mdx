@@ -87,7 +87,9 @@ write-bearing GitHub work.
   - Must not have: —
   - Plugins (target): Tracing, memory, guardrails.
 - **`splunk-admin`**
-  - Mission: Read-only SIEM: search, alert, report. **Target:** moves to the agent that owns the Splunk system.
+  - Mission: Read-only SIEM: search, alert, and report.
+  - Placement: Only the roster agent that owns Splunk runs this profile. If no
+    agent owns Splunk, the default job identities run it.
   - Has: Splunk + docs MCP, a Splunk-monitoring skill.
   - Must not have: GitHub, incident-ticketing, other tools.
   - Plugins (target): Tracing, memory, guardrails.
