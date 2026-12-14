@@ -1,10 +1,10 @@
 ---
 title: "Self-hosted Netflix and personal backup"
-description: "The self-hosted media stack runs Immich for photos and Time Machine for Mac backups on a dedicated VLAN."
+description: "The self-hosted media stack serves the media library on a dedicated VLAN, beside Immich for photos and Time Machine for Mac backups."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
-{/*Shape: VLAN with shared storage, one workload egresses via VPN. 5 nodes. Aspect ~3:1 LR.*/}
+{/*Shape: VLAN with shared storage, one workload egresses via VPN. 4 nodes. Aspect ~3:1 LR.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -19,20 +19,18 @@ flowchart LR
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
   subgraph vlan [Media VLAN · LXCs]
   App([*arr stack])
-  Immich([Immich<br/>Docker-in-LXC])
   end
   Data[("ZFS dataset<br/>/data, shared quota")]
   VPN([VPN-locked egress<br/>killswitch])
 
   App --> Data
-  Immich --> Data
   App -.->|one workload only| VPN
 
   classDef svc   fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
   classDef store fill:#102937,stroke:#F4EFE6,stroke-width:2px,color:#F4EFE6;
   classDef net   fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
 
-  class App,Immich svc
+  class App svc
   class Data store
   class VPN net
 
@@ -57,10 +55,11 @@ dataset uses `recordsize=1M`, which suits the large sequential files a media ser
 
 The same self-hosted footprint replaces two cloud subscriptions with services that keep the data at home:
 
-- **Immich**: a self-hosted photo and video library, the iCloud Photos alternative. Phones and Macs
-  back up automatically to it. It's the one workload here that runs Docker-in-LXC (an official
-  multi-container stack), with the photo library living on a ZFS dataset bind-mounted into the
-  container.
+- **Immich**: a self-hosted photo and video library, the Google Photos and iCloud Photos
+  alternative. Phones back up to it automatically. Its server, job queue and machine learning each
+  run in their own Docker-in-LXC guest, so each one is sized and backed up on its own. Its database
+  lives on the shared apps PostgreSQL cluster. The photo library is its own ZFS dataset,
+  bind-mounted into the server guest, snapshotted hourly and replicated to a second node.
 - **Time Machine**: the Macs back up to an SMB share on the homelab NAS, presented as a native Time
   Machine target (Samba's `vfs_fruit` advertises it as an Apple Time Capsule). The same NAS serves
   read-only media shares for Infuse on Apple TV.
