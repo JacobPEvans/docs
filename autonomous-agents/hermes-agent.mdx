@@ -6,7 +6,7 @@ page_type: "explanation"
 {/* projected from the authoring site; do not edit here */}
 The homelab runs the **[NousResearch Hermes Agent](https://github.com/nousresearch/hermes-agent)**
 as a service for locked agent profiles. Each profile has its own folder, router
-key, API value, and fixed tool list. The router sends its model requests to
+credential, API value, and fixed tool list. The router sends its model requests to
 local models.
 
 ## How it runs
@@ -15,8 +15,8 @@ A dedicated LXC on the AI VLAN runs the `hermes gateway` daemon under systemd
 (`Restart=on-failure`). A Hermes gateway serves the service profiles. Hermes cron
 runs schedules from Git, calls the agent through the router, and delivers the
 answer. The work runs unattended: no laptop, no cloud. The
-[runtime page](/autonomous-agents/runtime) documents profile rendering,
-schedules, and source checks.
+[runtime page](/autonomous-agents/runtime) documents how profiles render and
+schedules run. It also lists the source checks.
 
 - **Model:** an always-on local model (OpenAI-compatible), selected at runtime
   through the router and served behind it, so re-pointing needs no rebuild and no
@@ -59,7 +59,7 @@ flowchart TB
     Donna[Donna]
     Private[Private assistant]
     Pepper[Pepper]
-    Vizzy[J-vizzy]
+    SplunkOwner[Splunk owner agent]
   end
   Gateway --> Profiles
 
@@ -67,18 +67,18 @@ flowchart TB
   classDef profile fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
 
   class Service,Identities host
-  class Gateway,Profiles,Donna,Private,Pepper,Vizzy profile
+  class Gateway,Profiles,Donna,Private,Pepper,SplunkOwner profile
 ```
 
-The service profiles share one gateway. Identity assistants keep their own
-guest boundary, their own memory bank, and their own Slack app and credentials,
-so one agent's state never leaks into another's. New identities are declared,
+The service profiles share one gateway. Each identity assistant has a separate
+guest and credential set. Its memory bank and Slack app stay separate too. This
+keeps one agent's state from leaking into another's. New identities are declared,
 not layered on top of an existing one.
 
 ## Reaching it
 
-Hermes supports headless operation and Slack messaging. You can reach it
-headless: SSH in and run `hermes` for the terminal UI, or drive it through its
+Hermes supports headless operation and Slack messaging. To use it headlessly,
+SSH in and run `hermes` for the terminal UI or send requests through its
 gateway. You can also talk to it in **Slack**, the wired-in messaging gateway
 (Socket Mode) and the sole chat platform in front of it today. The Hermes
 dashboard shows one agent's setup and runs. The optional Web Dashboard runs as a
@@ -91,7 +91,7 @@ control layer owns these views.
 
 ## Configuring it
 
-Git declares each profile. The renderer writes its router key, API value,
+Git declares each profile. The renderer writes its router credential, API value,
 model alias, and fixed tools into the profile folder. A profile with a memory
 bank uses the memory service; built-in memory files are off.
 
