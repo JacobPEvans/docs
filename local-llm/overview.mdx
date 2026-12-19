@@ -39,10 +39,8 @@ establish live router priority.
 The homelab's self-hosted autonomous agents run continuously and connect to
 that same endpoint as their model backend.
 
-A free hosted tier sits behind both local tiers in the fallback order. It is
-reached only when local capacity is unavailable, never in front of it. See
-[Model routing](/ai-development/model-routing#delegation-across-capable-tiers)
-for the general policy this follows.
+Cloud routing follows the policy for the caller. See
+[Model routing](/ai-development/model-routing).
 
 ## Current shape, and what's still gated
 
@@ -91,8 +89,8 @@ The historical tuning report is in `nix-darwin`
   **Use figures only when they include their source and test conditions.** The
   swapping proxy once served resident weights under inactive model IDs. It
   mapped each inactive ID to the active entry. That error inflated one
-  measurement by 7×. The proxy no longer aliases inactive IDs; they return HTTP
-  404. Treat earlier measurements as provisional.
+  measurement by 7×. Inactive model IDs return HTTP 404. Treat earlier
+  measurements as provisional.
 
   The concurrency aggregate also does not generalize. Four streams ran slower
   than one on a large MoE model. Testing in July 2026 confirmed this result. Read
