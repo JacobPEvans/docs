@@ -227,7 +227,7 @@ values from the same source. Their checks fail if rendered limits disagree.
 The Nix hosts derive their serving from these shared inputs:
 
 - the server-class model roster is in
-  [llm-models.d](https://github.com/dryvist/ansible-proxmox-ai/tree/develop/llm-models.d);
+  [llm-models.d](https://github.com/jpe-ansible/ansible-homelab-ai/tree/main/llm-models.d);
 - the preload list, resident-worker count, and role-to-id registry come from
   the map; per-model concurrency defaults come from the shared catalog, with
   host-specific `modelConcurrency` overrides;
