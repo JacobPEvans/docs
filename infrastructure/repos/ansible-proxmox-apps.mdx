@@ -28,20 +28,16 @@ flowchart LR
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  Gear([Source gear<br/>syslog / NetFlow])
-  HA([HAProxy<br/>front door])
-  Edge([Cribl Edge<br/>collection])
-  Stream([Cribl Stream<br/>routing])
-  Splunk[(Splunk Enterprise<br/>HEC)]
+  Gear([Source gear])
+  HA([HAProxy])
+  Edge([Cribl Edge])
+  Stream([Cribl Stream])
+  Splunk[(Splunk Enterprise)]
 
   Gear --> HA --> Edge --> Stream --> Splunk
 
-  classDef svc fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
-
-  class Gear,HA,Edge,Stream svc
+  class Gear,HA,Edge,Stream hop
   class Splunk sink
-
-  linkStyle default stroke:#4FB3A9,stroke-width:1.5px;
 ```
 
 ## What it does

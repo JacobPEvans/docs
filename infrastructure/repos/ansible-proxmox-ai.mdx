@@ -1,17 +1,14 @@
 ---
 title: "AI/LLM stack on Proxmox"
-description: "Ansible roles for the homelab's AI and LLM stack: model serving, RAG, agents, and LLM app platforms."
+description: "Remaining Ansible roles for model serving, RAG, agent systems, and LLM application platforms in the homelab."
 page_type: "repo"
 ---
 {/* projected from the authoring site; do not edit here */}
 import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
-The AI/LLM stack lives in this repository.
+This repository contains the remaining AI service roles for model serving, retrieval-augmented generation, agent systems, and LLM application platforms.
 
 <RepoMeta language="Python" status="active" lastActive="today" repoUrl="https://github.com/dryvist/ansible-proxmox-ai" />
-
-
-{/*Shape: four capability groups feeding downstream consumers. 5 nodes. Aspect ~3:1 LR.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -24,77 +21,44 @@ flowchart LR
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  Hosts([ansible-proxmox<br/>configured hosts])
-  Serving([LLM serving<br/>Ollama, LiteLLM])
-  RAG([RAG<br/>LlamaIndex, Qdrant])
-  Agents([Agents<br/>Hermes gateway])
-  Apps([LLM app platforms<br/>Dify, Langfuse])
-
-  Hosts --> Serving
-  Hosts --> RAG
-  Hosts --> Agents
-  Hosts --> Apps
-
-  classDef up fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
-  classDef role fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
-
-  class Hosts up
-  class Serving,RAG,Agents,Apps role
-
-  linkStyle default stroke:#4FB3A9,stroke-width:1.5px;
+  Hosts([Configured hosts]) --> Services([AI service roles])
+  Services --> Serving([Model serving])
+  Services --> RAG([RAG])
+  Services --> Agents([Agent systems])
+  Services --> Apps([LLM app platforms])
+  class Hosts,Services hop
+  class Serving,RAG,Agents,Apps sink
 ```
 
-`ansible-proxmox-ai` deploys the homelab's AI/LLM stack onto VMs and LXC containers that
-[tofu-proxmox](/infrastructure/repos/tofu-proxmox) provisioned and
-[ansible-proxmox](/infrastructure/repos/ansible-proxmox) configured.
+The repository deploys AI services onto the VMs and LXC containers configured by
+[`ansible-proxmox`](/infrastructure/repos/ansible-proxmox) and provisioned by
+[`tofu-proxmox`](/infrastructure/repos/tofu-proxmox).
 
-## What it does
+## What it holds
 
-- **LLM serving.** Ollama, llama.cpp + llama-swap (GPU-tier serving), the LiteLLM router that fronts the large/light tiers, and Open WebUI
-- **RAG.** A LlamaIndex embeddings pipeline and the Qdrant vector database
-- **Agents.** The Hermes agent gateway, sandboxed agent execution, an agent gateway, and an isolated Codex command-line tool execution user
-- **LLM app platforms.** Dify, LangFlow, LangGraph, Langfuse, and [Arize Phoenix](/observability/phoenix), each Docker-in-LXC
+- **Model serving:** Ollama, llama.cpp and llama-swap, GPU serving, and Open WebUI.
+- **RAG:** the LlamaIndex embedding pipeline and Qdrant.
+- **Agent systems:** Hermes, agent execution, and the agent gateway.
+- **LLM app platforms:** Dify, LangFlow, LangGraph, Langfuse, and Arize Phoenix.
+
 
 ## How it fits
 
 | Upstream | Downstream |
 | --- | --- |
-| [Proxmox config](/infrastructure/repos/ansible-proxmox) hands off ready hosts | The [self-hosted ChatGPT](/local-llm/overview) fabric, the [AI orchestration stack](/ai-development/ai-orchestration-stack), and [LLM observability](/observability/llm-observability) all run roles from here |
+| [Proxmox config](/infrastructure/repos/ansible-proxmox) supplies configured hosts | The [self-hosted ChatGPT](/local-llm/overview) fabric and [AI orchestration stack](/ai-development/ai-orchestration-stack) use these service roles |
 
 <RepoFit>
-The AI-specific deploy tier. General app payloads (n8n, Cribl, Vikunja, Zammad, and the rest) stay
-in `ansible-proxmox-apps`. This repo owns only what has a model, an embedding, or an agent loop in
-it.
+This is the AI service role repository. General application roles remain in
+[`ansible-proxmox-apps`](/infrastructure/repos/ansible-proxmox-apps).
 </RepoFit>
-
-## Getting started
-
-<Steps>
-<Step title="Confirm the hosts are configured">
-Run `ansible-proxmox` first. Hosts need their ZFS, networking, and monitoring agents in place before the AI stack lands on them.
-</Step>
-<Step title="Clone and enter the dev shell">
-`git clone <repo-url> ansible-proxmox-ai && cd ansible-proxmox-ai && direnv allow`
-</Step>
-<Step title="Install Galaxy dependencies">
-`ansible-galaxy install -r requirements.yml`
-</Step>
-</Steps>
-
-<Note>
-This repository includes its own site playbook and dynamic OpenTofu inventory
-loader. It converges the AI fleet without `ansible-proxmox-apps`. See the
-[site playbook](https://github.com/dryvist/ansible-proxmox-ai/blob/main/playbooks/site.yml).
-The [inventory loader](https://github.com/dryvist/ansible-proxmox-ai/blob/main/inventory/load_tofu.yml)
-lives here too.
-</Note>
 
 ## Release process
 
-The planned move to `jpe-ansible/ansible-homelab-ai` will bring this repository under the Ansible
-standard: `main` only, with every change reaching `main` through a pull request whose required checks
-pass. See the [Ansible standard](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md) and
-[CI/CD policy](/infrastructure/cicd/policy#releases).
+Changes to the remaining roles use this repository's pull-request checks and
+release workflow. See the
+[Ansible standard](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md)
+and [CI/CD policy](/infrastructure/cicd/policy#releases).
 
 ## Related repos
 
@@ -103,24 +67,24 @@ pass. See the [Ansible standard](https://github.com/jpe-ansible/.github/blob/mai
   title="ansible-proxmox"
   icon="screwdriver-wrench"
   href="/infrastructure/repos/ansible-proxmox">
-  Host config. Must run first.
+  Host configuration.
 </Card>
 <Card
   title="ansible-proxmox-apps"
   icon="boxes-stacked"
   href="/infrastructure/repos/ansible-proxmox-apps">
-  The general-app deploy tier.
+  General application roles.
 </Card>
 <Card
   title="Self-hosted ChatGPT"
   icon="microchip"
   href="/local-llm/overview">
-  The serving fabric this repo's LLM-serving roles stand up.
+  The model-serving fabric.
 </Card>
 <Card
   title="Source on GitHub"
   icon="github"
   href="https://github.com/dryvist/ansible-proxmox-ai">
-  Roles, molecule scenarios, full README.
+  Remaining roles, tests, and repository guidance.
 </Card>
 </CardGroup>
