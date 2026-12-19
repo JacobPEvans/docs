@@ -20,8 +20,8 @@ OpenTofu / Terraform / Ansible that builds and configures the homelab.
 | --- | --- | --- |
 | [tofu-proxmox](https://github.com/dryvist/tofu-proxmox) | Proxmox VM/LXC provisioning; the deployment + constants source of truth | [hub](/infrastructure/repos/tofu-proxmox) |
 | [ansible-proxmox](https://github.com/dryvist/ansible-proxmox) | Host tuning, ZFS pools, replication, monitoring | [hub](/infrastructure/repos/ansible-proxmox) |
-| [ansible-proxmox-apps](https://github.com/dryvist/ansible-proxmox-apps) | App roles: Cribl, HAProxy, and the rest | [hub](/infrastructure/repos/ansible-proxmox-apps) |
-| [ansible-proxmox-ai](https://github.com/dryvist/ansible-proxmox-ai) | AI/LLM stack roles: serving, RAG, agents, LLM app platforms | [hub](/infrastructure/repos/ansible-proxmox-ai) |
+| [ansible-proxmox-apps](https://github.com/dryvist/ansible-proxmox-apps) | HAProxy and remaining general app roles, ingress, logging, monitoring, and shared-platform roles | [hub](/infrastructure/repos/ansible-proxmox-apps); [observability collection](https://github.com/jpe-ansible/ansible-collection-observability) |
+| [ansible-proxmox-ai](https://github.com/dryvist/ansible-proxmox-ai) | Model serving, RAG, Hermes and agent gateway, and LLM app platforms | [hub](/infrastructure/repos/ansible-proxmox-ai); [LLM router collection](https://github.com/jpe-ansible/ansible-collection-llm-router); [agent sandbox collection](https://github.com/jpe-ansible/ansible-collection-agent-sandbox); [Hatchet collection](https://github.com/jpe-ansible/ansible-collection-hatchet); [OpenHands collection](https://github.com/jpe-ansible/ansible-collection-openhands); [AI consumer](https://github.com/jpe-ansible/ansible-homelab-ai) |
 | `tofu-unifi` (private) | UniFi network-as-code: VLANs, firewall, WLANs, VPN | [hub](/infrastructure/repos/tofu-unifi) |
 | [orbstack-kubernetes](https://github.com/dryvist/orbstack-kubernetes) | Local K8s monitoring stack (OTEL, Cribl) | [hub](/infrastructure/repos/orbstack-kubernetes) |
 | [tofu-runs-on](https://github.com/dryvist/tofu-runs-on) | AWS runner implementation | runner policy |
@@ -56,7 +56,7 @@ Declarative macOS host, dev environment, AI tooling, and dev shells.
 | --- | --- | --- |
 | [nix-darwin](https://github.com/dryvist/nix-darwin) | macOS system config + home-manager orchestration | [hub](/nix/nix-darwin) |
 | [nix-home](https://github.com/dryvist/nix-home) | Cross-platform user dev environment | [hub](/nix/nix-home) |
-| [nix-ai](https://github.com/dryvist/nix-ai) | AI coding toolkit: Claude, Gemini, Copilot, MCP | [hub](/nix/nix-ai) |
+| [nix-ai](https://github.com/jpe-nix/nix-ai) | AI coding toolkit: Claude, Gemini, Copilot, MCP | [hub](/nix/nix-ai) |
 | [nix-devenv](https://github.com/dryvist/nix-devenv) | Reusable dev shells (Terraform, Ansible, K8s, AI/ML) | [hub](/nix/nix-devenv) |
 | [nix-claude-code](https://github.com/dryvist/nix-claude-code) | Declarative Claude Code config in Nix | [hub](/nix/nix-claude-code) |
 | [nixos-ai](https://github.com/dryvist/nixos-ai) | NixOS system configs for AI workloads (LLM inference, ROCm, model serving) | — |
