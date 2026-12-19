@@ -26,20 +26,11 @@ and fan requests out by tier:
 - **CPU candidate**: a `small` role candidate sits at order 3. The router
   omits it while its CPU backend group is absent. See the router role map
   for current assignments.
-- **A free hosted tier**, reachable through a stable handle only for keys with
-  an explicit cloud grant. The underlying model lives in provider configuration
-  rather than in anything committed here. See
-  [the stable-handle pattern](/ai-development/model-routing#the-stable-handle-pattern-for-a-tier-you-dont-control).
-  It is not an automatic fallback.
-- **Paid providers**, reached through the configured fallback policy or by an
-  explicit model identifier, only for keys with an explicit cloud grant. The
-  wildcard passthrough still requires an explicit id. See
-  [delegation across capable tiers](/ai-development/model-routing#delegation-across-capable-tiers).
+- **Hosted models** follow the caller's routing policy. See
+  [Model routing](/ai-development/model-routing).
 
-The router follows configured route order. A per-token rate change does not
-reorder eligible tiers. See [Model routing](/ai-development/model-routing)
-for the policy and LiteLLM price map for rate
-resolution.
+Router order follows [Model routing](/ai-development/model-routing). The
+LiteLLM price map documents rate resolution.
 
 In one-user testing, the discrete GPU ran the same 27 B parameter model about
 2.3 times faster than the Mac Studio. The tests used different backends and
