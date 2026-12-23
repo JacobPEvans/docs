@@ -22,7 +22,7 @@ Nix or non-Nix path below.
 | Ansible-specific CI definitions | [`jpe-ansible/.github`](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md) | Collection repos call `jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0`; `STANDARD.md` owns the Ansible standard |
 | `zizmor.yml` workflow-security policy | `JacobPEvans/.github` at the root | Passed as `--config` by the base profile's zizmor hook |
 
-## Six profiles
+## Profiles
 
 Pick one per consumer repo.
 
@@ -34,6 +34,7 @@ Pick one per consumer repo.
 | `terraform` | `terraform-format`, `terraform-validate`, `tflint` | `terraform-*`, `tofu-*` |
 | `ansible` | `ansible-lint`, `yamllint` | `ansible-*` |
 | `python` | `ruff`, `ruff-format`, `mypy` | Python repos |
+| `docs` | Base hygiene without treefmt, so prettier never reformats prose | Markdown and MDX sites |
 
 `base`, `nix`, and `markdown` are deliberately identical modules; the name signals intent to the reader.
 
@@ -133,7 +134,6 @@ scaffolds hooks.
   runs hooks in a sandboxed environment without network. Repos with external module references
   override `terraform-validate.enable = lib.mkForce false` for the flake-check path and run `tofu
   init -backend=false` plus `tofu validate` in CI.
-- `gitleaks` is not in `cachix/git-hooks.nix`'s built-in hook set. Consumers wire it as a custom hook locally.
 
 ## References
 
