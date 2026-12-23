@@ -69,7 +69,7 @@ The AWS tier is one routing-rule flip away. Detail per collector below.
 | --- | --- | --- | --- |
 | `cribl-edge` (homelab) | LXC on Proxmox, deployed by Ansible | HAProxy syslog/NetFlow, host telemetry from Proxmox guests | `cribl-stream` (homelab) |
 | `cribl-stream` (homelab) | LXC on Proxmox, deployed by Ansible | Edge events, volume reduction, routing | Supported logs and metrics to Splunk; AI traces to Langfuse and Phoenix (merged, not yet deployed) |
-| `cribl-edge` (Mac native) | Native macOS Cribl Edge, **standalone**. It uses nix-darwin GitOps, with no Leader, no hosted-service fleet enrollment | macOS unified logs, system metrics, thermal, powermetrics, battery via the macOS host telemetry pack, WindowServer monitor samples and capture summaries; AI command-line tools / LLM stack / audit log files | `cribl-stream` (homelab), tcpjson over Cribl S2S |
+| `cribl-edge` (Mac native) | Native macOS Cribl Edge, **standalone**. It uses nix-darwin GitOps, with no Leader, no hosted-service fleet enrollment | macOS unified logs, log files, battery, thermal, GPU and power readings via the Mac Pack and its extensions; system metrics, WindowServer monitor samples and capture summaries; AI command-line tools / LLM stack / audit log files | `cribl-stream` (homelab), tcpjson over Cribl S2S |
 | `cribl-edge-standalone` (OrbStack) | StatefulSet in the OrbStack cluster's `monitoring` namespace | AI tool telemetry: Claude Code (OTLP), Gemini Antigravity, VS Code | `cribl-stream-standalone` (OrbStack) |
 | `cribl-edge-managed` (OrbStack) | StatefulSet in the OrbStack cluster | Subset of telemetry tagged for Cribl's hosted service | Cribl's hosted service |
 | `cribl-stream-standalone` (OrbStack) | StatefulSet in the OrbStack cluster | Edge events + REST poll from `cc-stream-github-copilot-rest-io` | Splunk HEC |
@@ -108,7 +108,7 @@ The AI-coding-tool packs sit on top of the OrbStack cluster's `cribl-edge-standa
 | [`cc-edge-gemini-antigravity-io`](https://github.com/JacobPEvans-personal/cc-edge-gemini-antigravity-io) | Gemini Antigravity |
 
 The macOS host telemetry pack targets the **native macOS** Cribl Edge install, not the
-OrbStack-deployed one. Its exec inputs call macOS-only binaries that need host access, not a Linux
+OrbStack-deployed one. It reads Apple's unified logs, which need host access, not a Linux
 container.
 
 

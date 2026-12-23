@@ -7,41 +7,53 @@ page_type: "repo"
 import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
 Where the Mac-side OS telemetry pack lives, how it gets onto the host, and which Splunk indexes it
-populates. Pack internals, including Sources, predicates, override patterns, and version-to-version changelogs,
-live in the repo's own README.
+populates. Pack internals, including every Source, its fields, and its settings, live in the repo's own README.
 
-<RepoMeta language="Shell" status="active" lastActive="this week" repoUrl="https://github.com/jpe-cribl/cc-edge-the-mac-pack-io" />
+<RepoMeta language="YAML" status="active" lastActive="this week" repoUrl="https://github.com/jpe-cribl/cc-edge-the-mac-pack-io" />
 
-This page is the homelab-integration view of
-[`cc-edge-the-mac-pack-io`](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io). It covers where
+This page is the homelab-integration view of the
+[Mac Pack](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io). It covers where
 the pack runs, what it sends, and how it slots into the wider observability stack. For the full
-Cribl-side reference, including every Source, every input, anomaly detection rules, override patterns,
-and release notes, read [the repo's
+Cribl-side reference, including every Source and setting, read [the repo's
 README](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io#readme).
+
+The pack uses only native Cribl Sources. Sources that run macOS commands live in two extensions:
+
+- [Mac Pack Power extension](https://github.com/jpe-cribl/cc-edge-macos-power-thermal-io): battery health and thermal pressure.
+- [Mac Pack GPU extension](https://github.com/vct-cribl/cc-edge-the-mac-pack-gpu-io): GPU, power, temperature, and memory readings.
 
 
 ## Where it runs
 
 The pack targets a **native macOS Cribl Edge install**, managed declaratively by nix-darwin. Three install constraints from this homelab's posture:
 
-- The Edge install must be native to the Mac. Exec inputs in the pack invoke macOS-only binaries (`pmset`, `ioreg`, `powermetrics`) and do not work from a Linux container.
+- The Edge install must be native to the Mac. The packs read Apple's unified logs and run macOS commands, and neither works from a Linux container.
 - The Mac runs Cribl Edge directly, not through OrbStack. The K8s cluster runs unrelated Cribl Edge instances for different workloads, and this pack does not target them.
 - Each Mac's Edge runs **standalone**. No Cribl Leader manages it, and enrolling Macs in a
   hosted-service fleet is **explicitly forbidden**. Configuration uses GitOps. The nix-darwin host
-  config pins the pack version. Updating it means bumping the pin and rebuilding. A Leader or hosted
-  service does not push configuration.
+  config pins each pack by checksum. Updating a pack means changing its checksum and rebuilding. A Leader
+  or hosted service does not push configuration.
 
 ## What it sends
 
-Data lands in two Splunk indexes:
+Each pack's own Routes send its events to Edge's `default` Destination, which passes them to Cribl
+Stream. The host config turns on every Source. It also turns on the packs' Splunk fields, which are off
+by default, so each event's `sourcetype` is its `datatype` in the pack.
 
-| Index | Content | Used by |
-| --- | --- | --- |
-| `os` | macOS unified logs (every Apple subsystem) and host-event signals | General OS troubleshooting, security event search |
-| `mac_perf` | Host CPU/memory/disk/network/process metrics and WindowServer monitor samples | Performance dashboards, capacity planning, WindowServer freeze alerting |
+| Pack | Content | Index | Sourcetype |
+| --- | --- | --- | --- |
+| Mac Pack | Crashes, memory pressure, GPU and thermal problems from the unified logs | `os` | `macos:unified_log` |
+| Mac Pack | Security events from the unified logs | `os` | `macos_unified_logs` |
+| Mac Pack | Log files | `os` | `macos_syslog_files`, `macos_agent_text_files`, `macos_json_files` |
+| Power extension | Battery health and thermal pressure | `os` | `macos:power:battery`, `macos:system:thermal` |
+| GPU extension | GPU, power, and temperature readings | `mac_perf` | `macos:perf:macmon` |
+| GPU extension | Wired memory | `mac_perf` | `macos_wired_memory` |
 
-Per-use-case filtering lives in [Cribl Stream pipelines](/observability/monitoring-agents) downstream of
-this Edge install, not in the pack itself. That includes security event extraction, performance triage, and alerting rules.
+The host config's own Sources add host metrics and WindowServer monitor samples to `mac_perf`.
+
+Each unified log Source collects only the events that its predicate names. Further filtering lives in
+[Cribl Stream pipelines](/observability/monitoring-agents) downstream of this Edge install. That
+includes performance triage and alerting rules.
 
 
 ## Install
@@ -49,17 +61,22 @@ this Edge install, not in the pack itself. That includes security event extracti
 A new Mac joins the telemetry fleet by:
 
 1. Bringing up the standalone Cribl Edge install via nix-darwin (handled by the macOS host config; not Mintlify's concern).
-2. The same nix-darwin activation installs the **pinned pack version** from the repo's release
-   artifact. No Leader, no heartbeat push, no per-host install command. The host config is the
+2. The same nix-darwin activation installs the **pinned packs** from the object-storage mirror of the
+   GitHub releases. No Leader, no heartbeat push, no per-host install command. The host config is the
    whole deployment.
 
-Upgrades are GitOps: bump the pinned pack version in the nix-darwin config, rebuild, done. For
-one-off testing outside the Nix-managed path, the pack ships a `.crbl` artifact installable via
-Cribl's REST API. See the [repo
-README](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io#install) for that path.
+Upgrades are GitOps: run the mirror sync, copy the pack's new checksum from the mirror's manifest to the
+host config, and rebuild. For one-off testing outside the Nix-managed path, each release ships a `.crbl`
+file that you import in Cribl. See the [repo
+README](https://github.com/jpe-cribl/cc-edge-the-mac-pack-io#deployment) for that path.
+
+
+Activation adds packs but never removes one. After you rename or drop a pack in the host config, delete
+its old folder and restart Edge. Edge then updates its own list of packs. Otherwise the old Sources can
+keep running, and each event arrives twice.
 
 <RepoFit>
-This page documents how the Mac Pack is deployed in this homelab. The pack itself, including Sources, predicates, anomaly detection rules, and override patterns, is documented in its own repo.
+This page documents how the Mac Pack is deployed in this homelab. The pack itself, including every Source and setting, is documented in its own repo.
 </RepoFit>
 
 ## Related repos
@@ -81,6 +98,6 @@ This page documents how the Mac Pack is deployed in this homelab. The pack itsel
   title="Source on GitHub"
   icon="github"
   href="https://github.com/jpe-cribl/cc-edge-the-mac-pack-io">
-  The pack itself: every Source, every input, anomaly-detection rules, override patterns, release notes.
+  The pack itself: every Source and setting.
 </Card>
 </CardGroup>
