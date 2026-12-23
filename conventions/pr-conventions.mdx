@@ -78,11 +78,15 @@ Pull request control is event-driven. Fork pull requests are never armed automat
 - `checks:deferred`: added by the gate to tiny and land-first pull requests; heavy checks and
   review happen after merge.
 - `auto-revert`: marks automatic revert pull requests.
-- `human:review`: the hold label; see [Holds](#holds).
+- `human:review`: asks for a second reader; see [Holds](#holds).
 
 ## Holds
 
-`human:review` is the only hold. Agents and executors never add it.
+`human:review` is the only hold. It means that a session which did not write the pull request reads it. That
+session decides and removes the label. No pull request waits for a person to add or remove a label.
+
+The agent patch guard reports removed or weakened tests as warnings and never blocks. The reader of the pull
+request decides whether a test may go: a test leaves together with the feature it covers, or not at all.
 
 ## Pull request bots
 
