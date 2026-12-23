@@ -1,0 +1,164 @@
+---
+title: "UniFi networking"
+description: "OpenTofu management of the UniFi controller through Terrakube."
+page_type: "repo"
+---
+{/* projected from the authoring site; do not edit here */}
+import { RepoFit } from "/snippets/repo-summary.mdx";
+
+The homelab network is described in HCL. Every VLAN, WLAN, port profile, WAN uplink, and the VPN server is an OpenTofu resource, adopted from the live controller, not built from scratch.
+
+<Note>
+  Written in <b>HCL</b> &nbsp;·&nbsp; Status: <b>active</b> &nbsp;·&nbsp; Private infrastructure. No public source.
+</Note>
+
+`tofu-unifi` puts the UniFi controller's data plane behind the same Terrakube provisioning workflow
+as the rest of the homelab. The
+[`ubiquiti-community/unifi`](https://registry.terraform.io/providers/ubiquiti-community/unifi/latest)
+provider drives the controller API. Typed HCL inputs and locals resolve subnets.
+
+## What it does
+
+One generic module per resource type covers the controller's data plane:
+
+- Infrastructure VLANs / networks, WLANs, and per-role port profiles, including
+  egress rate limits and broadcast, multicast, and unicast storm-control fields
+  ([#255](https://github.com/dryvist/tofu-unifi/pull/255))
+- MAC-pinned fixed-IP reservations
+- Firewall groups (the port/address sets), zones, and zone policies
+- WAN uplinks (primary, secondary, LTE failover), the WireGuard VPN server, RADIUS, and the controller's dynamic-DNS records
+- Subnet values are non-secret desired state shared by both repos.
+
+## How it fits
+
+| | Upstream | Downstream |
+| --- | --- | --- |
+| Trigger | Explicitly approved `tofu apply` in Terrakube | UniFi controller pushes config to gateway, switches, APs |
+| Talks to | UniFi controller API (read/write) | The L2/L3 fabric every other repo's hosts live on |
+
+<RepoFit>
+Network plumbing only. VM/LXC placement on top of these VLANs is `tofu-proxmox`'s job; host config inside those VMs is Ansible's.
+</RepoFit>
+
+## Adoption model
+
+The controller came first. The code adopts it. `import` blocks pull in existing objects (by
+controller ID, by MAC for clients, by name for WANs). Then the code field-aligns them so the
+committed config matches reality. A clean adoption plans to zero change, not a re-create. Two
+safety rails are non-negotiable. A full controller snapshot lands in a companion read-side repo as
+the rollback reference **before every apply**. The reviewer checks the plan for any destroy or
+replace **before** it runs.
+
+## Why per-service VLANs
+
+The homelab uses VLAN-as-service-tier: a guest's VLAN encodes what kind of workload it is, and
+therefore which policies apply to it. That keeps the inventory comprehensible at a glance and lets
+firewall policy attach to a tier rather than to individual hosts.
+
+## Two enforcement layers, one default-deny model
+
+Two layers enforce firewall policy for inter-VLAN traffic, both built to
+the same default-deny model. That model denies everything, then explicitly allows the service
+flows that need to cross a VLAN boundary (plus DNS, NTP, and management
+baselines). The **guest-level layer** (each Proxmox VM/LXC's own firewall,
+provisioned by `tofu-proxmox`) is live today. Every guest's default input and
+output policy is deny, with per-service allow rules opened only for the ports
+that guest actually needs. The **network-level layer** (UniFi zone policies, enforced by the
+gateway) follows the same model.
+
+## Provider notes (UniFi Network 9)
+
+The `ubiquiti-community/unifi` provider is current and capable, but it lags UniFi
+**Network 9** in a few spots worth knowing before you adopt a controller. These are
+provider/controller version gaps, not configuration mistakes:
+
+- **No IPS / threat-management / suppression resource.** Source-direction IDS/IPS
+  suppression (for example, exempting a known-opaque VPN tunnel's source host from
+  inspection; see [VPN-locked egress reliability](/networking/reference/vpn-egress-failover))
+  has no OpenTofu resource either. It stays a live-console setting.
+- **Failover-only WAN.** A failover-only uplink stores a sentinel priority the provider's
+  validation rejects. Omit the priority and let the load-balance type imply it.
+- **No static-WAN-IP attribute.** A static WAN's address is read-only from the provider's
+  side. It stays controller-managed and imports cleanly.
+- **Benign per-plan churn.** The provider re-proposes a handful of computed fields on
+  every plan (WLAN, port-profile, RADIUS defaults). These aren't real changes. They
+  apply idempotently and don't mutate the controller.
+
+The rule of thumb when the provider rejects a controller-correct value: pin what you can,
+defer what you can't, and document it. Don't fight the provider.
+
+## Authentication
+
+UniFi services use API-key authentication.
+
+## Network topology
+
+{/*Shape: hub-and-spokes. UniFi is the hub. 5 nodes. Boundary crossings: 0.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  Net([Internet])
+  UF([UniFi gateway])
+  PVE([Proxmox cluster])
+  Mac([Mac / phone])
+  LLM([Local LLM box])
+
+  Net --> UF
+  UF --> PVE
+  UF --> Mac
+  UF --> LLM
+
+  classDef gateway  fill:#102937,stroke:#E06B4A,stroke-width:2.5px,color:#F4EFE6;
+  classDef cluster  fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+
+  class Net external
+  class UF gateway
+  class PVE,Mac,LLM cluster
+
+  linkStyle 0,1,2,3 stroke:#4FB3A9,stroke-width:2px;
+```
+
+Solid green edges are physical / network. WireGuard tunnels traverse the Internet → UniFi edge. The
+UniFi gateway is the center of the LAN. Proxmox, personal devices, and the bare-metal LLM box all
+hang off it.
+
+## Related repos
+
+<CardGroup>
+<Card
+  title="tofu-proxmox"
+  icon="server"
+  href="/proxmox/apps/tofu-proxmox">
+  The provisioner that lands VMs/LXCs on these VLANs.
+</Card>
+<Card
+  title="Self-hosted Netflix"
+  icon="film"
+  href="/media/apps/media-stack">
+  Self-hosted Netflix — its own VLAN.
+</Card>
+<Card
+  title="LXC vs Docker"
+  icon="boxes-stacked"
+  href="/proxmox/decisions/lxc-vs-docker">
+  Why most workloads on these VLANs are LXC, not Docker.
+</Card>
+<Card
+  title="VPN-locked egress reliability"
+  icon="shield-halved"
+  href="/networking/reference/vpn-egress-failover">
+  Sticky VPN-endpoint failover, and an IDS/IPS false-positive lesson.
+</Card>
+  <Card title="tofu-unifi (private)" icon="github">
+    Provider config, networks, port profiles, firewall policies. Private infrastructure. No public source.
+  </Card>
+</CardGroup>

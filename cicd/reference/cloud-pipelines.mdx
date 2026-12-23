@@ -1,0 +1,77 @@
+---
+title: "Cloud pipelines"
+description: "Event-triggered GitHub Actions workflows create ready pull requests; repository checks govern how they merge."
+page_type: "overview"
+---
+{/* projected from the authoring site; do not edit here */}
+Event in (`issues.opened`, `pull_request`). PR out. Jobs use GitHub-hosted or RunsOn runners and the AI-bot App identity.
+
+GitHub Actions handle event-driven automation. An issue or pull request triggers
+a reusable workflow in [`JacobPEvans/.github-ai`](/cicd/apps/ai-workflows).
+The issue resolver opens a ready pull request under [PR conventions](/cicd/reference/pr-conventions);
+checks and merge follow [CI/CD policy](/cicd/reference/policy).
+
+The cron-driven sibling (work that runs on a schedule rather than in response to an event) is documented under [Scheduled routines](/agents/apps/scheduled-routines).
+
+{/*Shape: 2 parallel event->workflow->outcome lanes. Nodes: 6. Aspect: ~2:1 TB. Pass.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart TB
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  E1([issues.opened]) --> W1([issue-resolver.yml]) --> O1([Ready PR])
+  E3([pull_request]) --> W3([code-simplifier.yml]) --> O3([Review comments])
+
+  classDef evt fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
+  classDef wf  fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+  classDef out fill:#102937,stroke:#F4EFE6,stroke-width:1.5px,color:#F4EFE6;
+
+  class E1,E3 evt
+  class W1,W3 wf
+  class O1,O3 out
+```
+
+## How they fit
+
+| Trigger | Reusable workflow | Outcome |
+| --- | --- | --- |
+| `issues.opened` (label: `agentic-implement`) | `issue-resolver.yml` | Ready pull request implementing the issue |
+| `pull_request` opened or `synchronize` | `code-simplifier.yml` | Review comments when ready |
+
+CI failure classification and repair paths live in CI resolver.
+
+## Where to go next
+
+<CardGroup>
+<Card
+  title="ai-workflows"
+  icon="github"
+  href="/cicd/apps/ai-workflows">
+  Reusable workflows, pinned prompts, the consumer-caller shape, auth + signing.
+</Card>
+<Card
+  title="Scheduled routines"
+  icon="clock"
+  href="/agents/apps/scheduled-routines">
+  The cron-driven sibling. Org-wide, no per-repo wiring.
+</Card>
+<Card
+  title="Issue to PR pipeline"
+  icon="diagram-project"
+  href="/cicd/apps/issue-to-pr-pipeline">
+  The end-to-end flow on `dryvist/docs`, step by step.
+</Card>
+<Card
+  title="Git signing"
+  icon="signature"
+  href="/cicd/reference/git-signing">
+  How AI-authored commits land verified under the `JacobPEvans-claude[bot]` identity.
+</Card>
+</CardGroup>

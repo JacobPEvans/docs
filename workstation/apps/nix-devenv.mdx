@@ -1,0 +1,76 @@
+---
+title: "Dev shells"
+description: "Reusable per-project Nix dev shells: OpenTofu, Ansible, Kubernetes, Python, and ML, one flake per stack."
+page_type: "repo"
+---
+{/* projected from the authoring site; do not edit here */}
+import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
+
+Don't put project deps in your system PATH. Don't put system deps in your project flake.
+
+<RepoMeta language="Nix" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/nix-devenv" />
+
+`nix-devenv` is a library of dev shells. Every project repo in the portfolio pulls its `flake.nix` from here. One source of truth for what "the OpenTofu dev shell" or "the ML dev shell" contains.
+
+## What it does
+
+- Exports per-system `devShells`; the OpenTofu shell is `tofu` in [`flake.nix`](https://github.com/dryvist/nix-devenv/blob/develop/flake.nix)
+- Provides a `mkshell` template: `nix flake init -t "github:dryvist/nix-devenv?ref=vN#mkshell"`, where `vN` is the current major tag
+- Pins toolchain versions so every project on the same shell gets the same `tofu` / `terraform` / `kubectl` / `ansible`
+- Activated per-project via direnv (`.envrc` is committed; `.direnv/` is gitignored)
+
+The Ansible shell sets `DOCKER_HOST` to the OrbStack socket when the variable
+is unset. Its [shell definition](https://github.com/dryvist/nix-devenv/blob/main/shells/ansible/default.nix) owns this default.
+
+## How it fits
+
+| Provides | Activated by |
+| --- | --- |
+| Per-project `flake.nix` templates (OpenTofu, Ansible, K8s, Python, ML, docs, etc.) | `direnv` (`.envrc` runs `use flake`) on `cd` into the project |
+
+<RepoFit>
+Anything project-scoped belongs here. Anything machine-scoped belongs in [nix-darwin](/workstation/apps/nix-darwin) or [nix-home](/workstation/apps/nix-home).
+</RepoFit>
+
+## Getting started
+
+<Steps>
+<Step title="Scaffold a flake in your project">
+`cd my-project && nix flake init -t "github:dryvist/nix-devenv?ref=vN#mkshell"`. Edit `flake.nix` to pick the shell you need.
+</Step>
+<Step title="Commit .envrc">
+Add `use flake` to `.envrc`. Commit it; direnv activates the shell whenever you `cd` in.
+</Step>
+<Step title="Pull a pre-built shell">
+Skip the local flake and `nix develop "github:dryvist/nix-devenv?dir=shells/<lang>&ref=vN"` for one-off work.
+</Step>
+</Steps>
+
+## Related repos
+
+<CardGroup>
+<Card
+  title="nix-darwin"
+  icon="apple"
+  href="/workstation/apps/nix-darwin">
+  The system layer. Tools belong there if every shell needs them.
+</Card>
+<Card
+  title="nix-home"
+  icon="house"
+  href="/workstation/apps/nix-home">
+  The user layer. Tools belong there if every project needs them but the system doesn't.
+</Card>
+<Card
+  title="nix-ai"
+  icon="bot"
+  href="/agents/apps/nix-ai">
+  AI-specific dev shell module: composes with this repo's templates.
+</Card>
+<Card
+  title="Source on GitHub"
+  icon="github"
+  href="https://github.com/dryvist/nix-devenv">
+  Templates, shells, full README.
+</Card>
+</CardGroup>

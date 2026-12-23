@@ -1,0 +1,99 @@
+---
+title: "Configuration"
+description: "Ansible playbooks for Proxmox host setup, app stack on VMs and LXCs, and Splunk Enterprise."
+page_type: "overview"
+---
+{/* projected from the authoring site; do not edit here */}
+OpenTofu builds the box. Ansible makes it useful.
+
+Three Ansible repos cover everything that runs on the provisioned infrastructure: the Proxmox host,
+the app stack on top, and Splunk Enterprise. Splunk gets its own repo as a separate concern because
+of its scale and uptime requirements.
+
+## Role map
+
+{/*Shape: hierarchy. TF parent → 3 Ansible role children. */}
+{/* Nodes: 4. Boundary crossings: 0. Aspect: ~3:2 TB. Pass.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart TB
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  TF([Proxmox provisioning])
+  AP([Proxmox config])
+  APA([Apps on Proxmox])
+  AS([Splunk install])
+
+  TF --> AP
+  TF --> APA
+  TF --> AS
+
+  classDef provision fill:#102937,stroke:#E06B4A,stroke-width:2.5px,color:#F4EFE6;
+  classDef config    fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+
+  class TF provision
+  class AP,APA,AS config
+
+  linkStyle 0,1,2 stroke:#F4EFE6,stroke-width:1.5px;
+```
+
+OpenTofu outputs an inventory. Each Ansible role consumes it independently. Ink edges signal control / provisioning hand-off (not data flow).
+
+| Role | Repo | What it does |
+| --- | --- | --- |
+| Host config | [Proxmox config](/proxmox/apps/ansible-proxmox) | ZFS, networking, users, performance tuning, monitoring agents |
+| Apps on hosts | [Apps on Proxmox](/cicd/apps/ansible-proxmox-apps) | HAProxy, Cribl Edge, Cribl Stream |
+| Splunk install | [Splunk install](/observability/repos/ansible-splunk) | Splunk Enterprise: indexers, search heads, license, storage tiering |
+
+## Repos in this section
+
+<CardGroup cols={3}>
+<Card
+  title="ansible-proxmox"
+  icon="server"
+  href="/proxmox/apps/ansible-proxmox">
+  Proxmox host config — ZFS, networking, users, hardening.
+</Card>
+<Card
+  title="ansible-proxmox-apps"
+  icon="boxes-stacked"
+  href="/cicd/apps/ansible-proxmox-apps">
+  HAProxy, Cribl Edge, Cribl Stream on VMs and LXCs.
+</Card>
+<Card
+  title="ansible-splunk"
+  icon="chart-line"
+  href="/observability/repos/ansible-splunk">
+  Splunk Enterprise — indexers, search heads, license.
+</Card>
+</CardGroup>
+
+## Environment
+
+<Note>
+The Ansible inventories read secrets from environment variables. Nothing sensitive lands in git.
+</Note>
+
+## Where to go next
+
+<CardGroup>
+<Card
+  title="Infrastructure overview"
+  icon="server"
+  href="/cicd/reference/iac-overview">
+  The OpenTofu side that provisions everything Ansible configures.
+</Card>
+<Card
+  title="tofu-proxmox"
+  icon="vault"
+  href="/proxmox/apps/tofu-proxmox">
+  How VMs and LXCs are provisioned before Ansible touches them.
+</Card>
+</CardGroup>

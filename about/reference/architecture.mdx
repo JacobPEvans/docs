@@ -1,0 +1,61 @@
+---
+title: "Architecture"
+description: "System-level diagrams and philosophy for the data pipelines, AI development pipeline, and cross-repo dependencies."
+page_type: "overview"
+---
+{/* projected from the authoring site; do not edit here */}
+Architecture pages cover the parts of the stack that don't belong to a single repo. They sit a level higher than the per-category sections and explain *how* data, code, and decisions move.
+
+## In this section
+
+<CardGroup>
+<Card
+  title="Data pipelines"
+  icon="diagram-project"
+  href="/observability/reference/data-pipelines">
+  Architecture overview of the data pipelines.
+</Card>
+<Card
+  title="AI development pipeline"
+  icon="robot"
+  href="/agents/reference/ai-pipeline">
+  Architecture overview of the AI development pipeline.
+</Card>
+</CardGroup>
+
+## Principles
+
+<Tip>
+- **One diagram per concern.** Combining a deploy pipeline with a data pipeline shows nothing. Each diagram can stay small.
+- **Diagrams over prose where structure matters.** If a relationship is clearer as a graph, draw it.
+- **READMEs own install and usage.** The docs site owns architecture, philosophy, and cross-repo context.
+</Tip>
+
+## Where to go next
+
+<CardGroup>
+<Card
+  title="Infrastructure"
+  icon="server"
+  href="/cicd/reference/iac-overview">
+  OpenTofu modules and the Proxmox stack.
+</Card>
+<Card
+  title="Configuration"
+  icon="screwdriver-wrench"
+  href="/cicd/reference/ansible-configuration">
+  Ansible playbooks for host and app config.
+</Card>
+<Card
+  title="Nix Ecosystem"
+  icon="snowflake"
+  href="/workstation/reference/nix-overview">
+  Reproducible dev environments.
+</Card>
+<Card
+  title="Observability"
+  icon="chart-line"
+  href="/observability/reference/telemetry-overview">
+  Architecture overview of observability for logs, metrics, and traces.
+</Card>
+</CardGroup>

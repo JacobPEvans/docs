@@ -11,7 +11,7 @@ without starving the machine you're actually using.
 **Historical vllm-mlx guidance**
 
 The tuning below was written for the `vllm-mlx` worker. That backend was removed
-from [`nix-ai`](/nix/nix-ai) on 2026-10-02, and the active worker is `mlx-lm`.
+from [`nix-ai`](/agents/apps/nix-ai) on 2026-10-02, and the active worker is `mlx-lm`.
 Read this page for the design reasoning. For current controls, see
 [How the Nix stack serves a model](/llm/reference/nix-serving-stack).
 </Warning>
@@ -61,7 +61,7 @@ flowchart LR
 `nix-darwin` rebuild can add or repoint models without a restart. The worker
 spawns on an ephemeral port; the proxy is the only stable surface. Weights are
 memory-mapped from an external volume so the multi-GB files don't live on the
-boot disk. The whole thing is packaged by [`nix-ai`](/nix/nix-ai). Nothing here
+boot disk. The whole thing is packaged by [`nix-ai`](/agents/apps/nix-ai). Nothing here
 is configured by hand.
 
 ## The tuning playbook
@@ -209,7 +209,7 @@ fix when a worker has been evicted under pressure.
 <Card
   title="nix-ai"
   icon="bot"
-  href="/nix/nix-ai">
+  href="/agents/apps/nix-ai">
   The module that generates the LaunchAgent and the `llama-swap` config.
 </Card>
 <Card

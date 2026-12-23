@@ -1,0 +1,139 @@
+---
+title: "AI development pipeline"
+description: "Humans set direction. AI agents handle the rest. Automation runs the boring parts. A human gives the final sign-off."
+page_type: "explanation"
+---
+{/* projected from the authoring site; do not edit here */}
+The goal: file a GitHub Issue, grab coffee, come back to a PR that's been implemented, tested, and
+reviewed by multiple AI models. All that's left is a thumbs up. Not fully there yet, but close enough
+to be dangerous.
+
+Humans decide *what* to build. AI agents handle the *how*. Automation runs the boring parts. A human
+gives the final sign-off. Claude, Antigravity, Copilot, and local MLX models each do what they're
+best at. The right model gets the right job, instead of throwing everything at one.
+
+## The pipeline
+
+{/*Shape: linear chain. Boundary crossings: 0. Ranks: 9×1. */}
+{/* Aspect: ~3:1 (LR). Role encoded via classDef, not subgraphs.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  H1([Roadmap])
+  H2([Issue])
+  A1([Claude / Antigravity])
+  A2([Code])
+  T1([CI])
+  T2([Lint])
+  A3([AI review])
+  H3([PR review])
+  T3([Ship])
+
+  H1 --> H2 --> A1 --> A2 --> T1 --> T2 --> A3 --> H3 --> T3
+
+  classDef human fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+
+  class H1,H2,H3 human
+  class A1,A2,A3 ai
+  class T1,T2,T3 auto
+
+  click A1 "/ai-development/overview" "Which model for which job"
+  click T1 "/infrastructure/cicd/overview" "Self-hosted runners + CI"
+  click T2 "/infrastructure/cicd/overview" "Lint stage in the runners"
+  click A3 "/ai-development/claude-code-plugins" "AI review automation"
+
+  linkStyle default stroke:#4FB3A9,stroke-width:1.5px;
+```
+
+Green nodes are human, coral are AI, ink are automation. The role is the node color, and the chain is the timeline. No zigzag happens, because the diagram never asks the arrows to leave a column.
+
+## The model-routing philosophy
+
+The routing is opinionated, not magic. Every model has a sweet spot, and clear
+rules in `~/CLAUDE.md` and `AGENTS.md` say *which* model to use *when*. The
+strongest model handles multi-file refactors and deep reasoning. The cheap one
+handles line-level completion. Local inference covers anything not worth cloud
+tokens.
+
+The reasoning behind that split, and how it is governed once several agents share
+one endpoint, lives on [Model routing](/llm/reference/model-routing). The serving
+stack that runs the local tiers is under [Local LLM](/llm/reference/local-inference).
+
+## Local AI gateway (LiteLLM)
+
+The [LiteLLM router pool](/llm/reference/self-hosted-chatgpt) is the single endpoint for the shared local
+inference fabric on the homelab. Workstation AI tools reach cloud providers (OpenAI, Gemini,
+OpenRouter) directly, using each tool's own native credentials. The router pool isn't in that path.
+
+Tools resolve task classes (Research, Coding, Review, Pre-commit) to a current model at call time.
+Never hardcode model identifiers in committed config. When `localOnlyMode` is enabled, every request
+routes exclusively to the local MLX inference server.
+
+See [Homelab GPU](/llm/reference/self-hosted-chatgpt) for routing conventions, local-only mode details, and provider capabilities.
+
+### Priority order
+
+1. **Anthropic official**: Claude Code plugins, skills, patterns
+2. **LiteLLM router**: local, on-estate inference routing across the router pool
+3. **Personal or custom**: only when no alternative exists
+
+## Repos that power this pipeline
+
+<CardGroup>
+<Card
+  title="Shared instructions"
+  icon="book"
+  href="/agents/apps/ai-assistant-instructions">
+  Shared instructions for rules, permissions, workflows, and agents.
+</Card>
+<Card
+  title="claude-code-plugins"
+  icon="plug"
+  href="/agents/apps/claude-code-plugins">
+  Commands, skills, hooks, agents for Claude Code.
+</Card>
+<Card
+  title="nix-ai"
+  icon="bot"
+  href="/agents/apps/nix-ai">
+  Nix package and config layer for every AI coding tool.
+</Card>
+<Card
+  title="claude-code-routines"
+  icon="clock"
+  href="https://github.com/dryvist/claude-code-routines">
+  Scheduled remote-agent routines on Claude.ai.
+</Card>
+<Card
+  title="ai-workflows"
+  icon="github"
+  href="https://github.com/JacobPEvans/.github-ai">
+  Reusable GitHub Copilot agentic workflows.
+</Card>
+<Card
+  title="raycast-smart-issue"
+  icon="bolt"
+  href="https://github.com/JacobPEvans-ai/raycast-smart-issue">
+  Raycast extension for AI-drafted GitHub issues via local MLX.
+</Card>
+</CardGroup>
+
+See [AI Development · Overview](/agents/reference/ai-coding-pipeline) for what each one does in detail. For
+the actual triggers, callers, and skill mechanics that drive this pipeline end-to-end, see
+[Automation · Overview](/agents/reference/issue-to-pr-overview).
+
+## Observability layer
+
+Every interaction in this pipeline emits OpenTelemetry. Cribl Edge and Stream route logs and
+supported metrics to Splunk. Cribl routes traces to Langfuse and [Phoenix](/observability/apps/phoenix)
+(merged in git, not yet deployed); Splunk receives no traces. [Purpose-built Splunk apps](/observability/reference/telemetry-overview) visualize the
+logs and metrics. If an AI agent touched code, there's a trace.

@@ -1,0 +1,106 @@
+---
+title: "Apps on Proxmox"
+description: "Ansible roles that deploy the app stack on top of configured Proxmox hosts: HAProxy, Cribl Edge, Cribl Stream."
+page_type: "repo"
+---
+{/* projected from the authoring site; do not edit here */}
+import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
+
+The third tier. By the time this runs, the host is ready and the apps just need to land on it.
+
+<RepoMeta language="Python" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/ansible-proxmox-apps" />
+
+`ansible-proxmox-apps` deploys the app stack onto VMs and LXC containers that `tofu-proxmox`
+provisioned and `ansible-proxmox` configured. This is where the data-plane services that move
+traffic between sources and Splunk actually appear on disk.
+
+
+{/*Shape: linear data path, 5 nodes. Aspect ~3:1 LR.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  Gear([Source gear])
+  HA([HAProxy])
+  Edge([Cribl Edge])
+  Stream([Cribl Stream])
+  Splunk[(Splunk Enterprise)]
+
+  Gear --> HA --> Edge --> Stream --> Splunk
+
+  class Gear,HA,Edge,Stream hop
+  class Splunk sink
+```
+
+## What it does
+
+- Deploys **HAProxy** as the front door for syslog and NetFlow traffic
+- Deploys **Cribl Edge** for collection and edge-side reshaping
+- Deploys **Cribl Stream** for routing, transformation, and volume reduction at intake
+- Applies pinned Cribl packs to the environment; see [observability content ownership](/observability/reference/telemetry-overview#reusable-observability-content)
+- Wires every service so traffic flows from gear → HAProxy → Cribl Edge → Cribl Stream → Splunk
+
+## How it fits
+
+| Upstream | Deploys | Downstream |
+| --- | --- | --- |
+| [Proxmox config](/proxmox/apps/ansible-proxmox) hands off ready hosts | HAProxy (tcp/udp front door), Cribl Edge (collection), Cribl Stream (routing) | Cribl Stream forwards over HEC to Splunk Enterprise |
+
+<RepoFit>
+This is the deploy tier. Anything that's stateful and long-running on a homelab guest lands here.
+</RepoFit>
+
+
+## Getting started
+
+<Steps>
+<Step title="Confirm the hosts are configured">
+Run `ansible-proxmox` first. Hosts need their ZFS, networking, and monitoring agents in place before apps land on them.
+</Step>
+<Step title="Clone and enter the dev shell">
+`git clone https://github.com/dryvist/ansible-proxmox-apps && cd ansible-proxmox-apps && nix develop`
+</Step>
+<Step title="Required environment">
+The playbooks read the Cribl tokens, HAProxy stats password, and Splunk HEC tokens as environment variables.
+</Step>
+<Step title="Run the playbook">
+`ansible-playbook -i inventory site.yml`. Re-runs converge drift only. Safe to run on a schedule.
+</Step>
+</Steps>
+
+## Related repos
+
+<CardGroup>
+<Card
+  title="ansible-proxmox"
+  icon="screwdriver-wrench"
+  href="/proxmox/apps/ansible-proxmox">
+  Host config. Must run first.
+</Card>
+<Card
+  title="Observability"
+  icon="chart-line"
+  href="/observability/reference/telemetry-overview">
+  Where the data this stack delivers ends up.
+</Card>
+<Card
+  title="Data pipelines"
+  icon="diagram-project"
+  href="/observability/reference/data-pipelines">
+  End-to-end view of the log and NetFlow paths.
+</Card>
+<Card
+  title="Source on GitHub"
+  icon="github"
+  href="https://github.com/dryvist/ansible-proxmox-apps">
+  Roles, packs, full README.
+</Card>
+</CardGroup>
