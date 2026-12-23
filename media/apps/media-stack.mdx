@@ -78,9 +78,9 @@ pattern, and the same persistent-appdata layout as the rest of the stack.
 
 One workload in this stack keeps its traffic off the local network entirely. Its egress is locked
 to a WireGuard tunnel to a VPN provider, enforced by a fail-closed killswitch. There is no tunnel,
-no route out, and no silent fallback to the LAN. That path recently gained sticky automatic
-failover between two upstream VPN endpoints. It also carries a hard-won lesson on a gateway
-IDS/IPS false-positive against encrypted VPN traffic. See
+no route out, and no silent fallback to the LAN. That path has sticky automatic
+failover between two upstream VPN endpoints. It also documents a gateway IDS/IPS
+false-positive against encrypted VPN traffic. See
 [VPN-locked egress reliability](/networking/reference/vpn-egress-failover).
 
 ## Related
