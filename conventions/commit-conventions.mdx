@@ -37,8 +37,8 @@ Two gates check the subject line. Message bodies and other trailers are free tex
 
 - **Local.** A `commit-msg` hook rejects a bad subject before the commit exists. A global hook covers git 2.54 or later.
   Every repository dev shell also installs a pre-commit `commit-msg` hook, which works with any git version.
-- **Server.** Rulesets check every pushed commit on every branch. Default branches accept only Conventional Commit subjects.
-  Other branches also accept `Merge ...` subjects for git-flow promotions. A bad subject fails the push with `GH013`.
+- **Server.** Rulesets check every pushed commit on every branch. Every branch accepts Conventional Commit and `Merge ...` subjects.
+  Default branches also accept `Revert "..."` in front of a Conventional Commit subject. A bad subject fails the push with `GH013`.
 
 
 ## Tone in PR descriptions and review

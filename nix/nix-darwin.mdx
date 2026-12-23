@@ -17,7 +17,7 @@ The macOS system layer. Everything below it is just `inputs`.
 
 - Manages `environment.systemPackages`: the global PATH baseline
 - Owns macOS defaults: dock, finder, screenshots, keyboard, trackpad
-- Imports [`nix-home`](/nix/nix-home) as `home-manager` input for user-level config
+- Imports [`nix-home`](/nix/nix-home) for user-level config, next to the upstream `home-manager` input
 - Imports [`nix-ai`](/nix/nix-ai) for AI tooling that should live on the system PATH
 - Pins the nixpkgs channel and applies overlays once for the whole machine
 
