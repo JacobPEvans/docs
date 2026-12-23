@@ -1,0 +1,117 @@
+---
+title: "How it fits together"
+description: "Five public surfaces, one stack: how they depend on each other."
+page_type: "explanation"
+---
+{/* projected from the authoring site; do not edit here */}
+Forty repositories sound like a lot. Five public surfaces work together as one stack.
+
+## The five public surfaces
+
+<CardGroup cols={3}>
+<Card
+  title="Infrastructure"
+  icon="server"
+  href="/cicd/reference/iac-overview">
+  OpenTofu · Ansible · Proxmox
+</Card>
+<Card
+  title="Observability"
+  icon="chart-line"
+  href="/observability/reference/telemetry-overview">
+  Cribl · Splunk · OTEL
+</Card>
+<Card
+  title="Nix Ecosystem"
+  icon="snowflake"
+  href="/workstation/reference/nix-overview">
+  macOS host · user env · AI tooling · dev shells
+</Card>
+<Card
+  title="AI Development"
+  icon="robot"
+  href="/agents/reference/ai-coding-pipeline">
+  Claude · Antigravity · Copilot · MLX
+</Card>
+<Card
+  title="Dev Tools"
+  icon="screwdriver-wrench"
+  href="/cicd/reference/tools">
+  Raycast · MLX bench · K8s
+</Card>
+</CardGroup>
+
+
+The diagram shows security as a cross-cutting control for these surfaces.
+
+## How they depend on each other
+
+{/*Shape: parallel convergence. Two chains land on Observability. */}
+{/* Security is the gate (dotted control edges). 6 nodes. Boundary crossings: 0.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  Inf([Infrastructure])
+  Cfg([Configuration])
+  Obs([Observability])
+  Nix([Nix Ecosystem])
+  AI([AI Development])
+  Sec([Security])
+
+  Inf --> Cfg
+  Cfg --> Obs
+  Nix --> AI
+  AI --> Obs
+  Sec -.-> Inf
+  Sec -.-> Cfg
+  Sec -.-> AI
+
+  classDef stack    fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+
+  class Inf,Cfg,Nix,AI stack
+  class Obs sink
+  class Sec gate
+
+  click Inf "/infrastructure/overview" "OpenTofu · Ansible · Proxmox"
+  click Cfg "/infrastructure/configuration/overview" "Ansible-managed configuration"
+  click Obs "/observability/overview" "Cribl · Splunk · OTEL"
+  click Nix "/nix/overview" "macOS host · user env · dev shells"
+  click AI "/ai-development/overview" "Claude · Antigravity · Copilot · MLX"
+
+  linkStyle 0,1,2,3 stroke:#4FB3A9,stroke-width:2px;
+  linkStyle 4,5,6 stroke:#E6B35A,stroke-width:1.5px,stroke-dasharray:2 4;
+```
+
+Two chains converge on Observability: the homelab chain (Infrastructure → Configuration) and the dev
+chain (Nix → AI Development). Security (coral) gates the upstream end of each: credentials, branch
+protection, isolation. Dotted amber edges are control, not data.
+
+For the same question one level down, open the [repository map](https://jacobpevans.github.io/repo-graph/).
+It draws every public repository as its own box, from shared defaults at the top to what depends on them below.
+Filter it by area or link type, or click a repository to trace what it inherits and what a change could affect.
+
+## Going deeper
+
+<CardGroup cols={3}>
+<Card
+  title="Repository catalog"
+  icon="folder-tree"
+  href="/about/reference/repositories">
+  Every repo at a glance, grouped by surface.
+</Card>
+<Card
+  title="Architecture"
+  icon="sitemap"
+  href="/about/reference/architecture">
+  Data pipelines and AI pipeline narratives.
+</Card>
+</CardGroup>

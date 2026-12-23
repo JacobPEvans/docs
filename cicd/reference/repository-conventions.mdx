@@ -1,0 +1,84 @@
+---
+title: "Conventions"
+description: "Cross-repo writing standards: commit shape, branch shape, PR shape, transport, scripts, diagrams."
+page_type: "overview"
+---
+{/* projected from the authoring site; do not edit here */}
+These standards apply across public and private repositories. They do not depend on a repository's
+language or tools.
+
+These conventions are the human-readable form of policies that AI assistants enforce automatically.
+Every contributor (human or model) works inside the same envelope, so PRs land consistently no
+matter who authored them.
+
+## What this section covers
+
+### Git & GitHub
+
+<CardGroup>
+<Card
+  title="Commit conventions"
+  icon="code-commit"
+  href="/cicd/reference/commit-conventions">
+  No emoji in commit subjects, Conventional Commits, the autonomy rules that decide when to ship vs ask.
+</Card>
+<Card
+  title="Branch conventions"
+  icon="code-branch"
+  href="/cicd/reference/branch-conventions">
+  Conventional Branch short types (`feat/<name>`, never `feature/<name>`) on every repo; git-flow repos add `hotfix/*`.
+</Card>
+<Card
+  title="PR conventions"
+  icon="code-pull-request"
+  href="/cicd/reference/pr-conventions">
+  Lanes, labels, holds, and the pull request life cycle.
+</Card>
+<Card
+  title="Git transport"
+  icon="lock"
+  href="/cicd/reference/git-transport">
+  SSH for public repos, HTTPS for private repos. Visibility decides — not owner, not org.
+</Card>
+<Card
+  title="README conventions"
+  icon="book-open"
+  href="/cicd/reference/readme-conventions">
+  One standalone README shape per repo. Cross-repo context lives on this site, linked once.
+</Card>
+</CardGroup>
+
+### Writing & structure
+
+<CardGroup>
+<Card
+  title="Documentation standards"
+  icon="book-open-cover"
+  href="/about/docs/documentation-standards">
+  How this site is organized and written — IA, page naming, frontmatter, and the sources the rules derive from.
+</Card>
+<Card
+  title="No scripts in non-script files"
+  icon="ban"
+  href="/cicd/reference/no-scripts">
+  Scripts live in dedicated files. YAML, Markdown, and heredocs never carry control flow.
+</Card>
+<Card
+  title="Diagramming"
+  icon="diagram-project"
+  href="/about/docs/diagramming">
+  Every repo with non-trivial architecture ships diagrams. Inline Mermaid where GitHub renders, standalone `.mmd` + SVG otherwise.
+</Card>
+</CardGroup>
+
+## Related standards elsewhere in the site
+
+- [Repo boundaries](/agents/reference/repo-boundaries): how rules, plugins, and docs split across the three AI repos
+- [CI/CD policy](/cicd/reference/policy): release-please, dependency pinning, shared workflows
+- [Dependency automation](/cicd/reference/dependency-automation): Renovate trust tiers, scheduling, and automerge across every repo
+- [OpenTofu check placement](/cicd/reference/tofu-check-placement): static checks in pre-commit, credentialed ops in CI
+- [Verifying the instrument](/llm/how-to/verifying-the-instrument): never let a name resolve to something it does not identify, and mutation-test every new check
+
+Standards that are AI-runtime only (tool routing, skill execution semantics, LiteLLM routing) stay
+in the [shared instruction catalog](/agents/apps/ai-llm-prompts) and load as agent context.
+Anything humans need to read lives here.

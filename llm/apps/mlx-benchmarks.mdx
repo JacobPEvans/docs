@@ -122,7 +122,7 @@ flowchart LR
 
 | Feeds into | Consumes |
 | --- | --- |
-| [HF dataset](https://huggingface.co/datasets/JacobPEvans/mlx-benchmarks), [HF Space viewer](https://huggingface.co/spaces/JacobPEvans/mlx-benchmarks-viewer) | [`nix-ai`](/nix/nix-ai) (vllm-mlx, llama-swap), `lm-eval`, `vllm`, agent-framework SDKs |
+| [HF dataset](https://huggingface.co/datasets/JacobPEvans/mlx-benchmarks), [HF Space viewer](https://huggingface.co/spaces/JacobPEvans/mlx-benchmarks-viewer) | [`nix-ai`](/agents/apps/nix-ai) (vllm-mlx, llama-swap), `lm-eval`, `vllm`, agent-framework SDKs |
 
 <Warning>
   **A row is only as good as its weight provenance.** A serving proxy was found
@@ -371,19 +371,19 @@ In the dataset viewer, the `default` config shows the recent window and `history
 <Card
   title="nix-ai"
   icon="snowflake"
-  href="/nix/nix-ai">
+  href="/agents/apps/nix-ai">
   Packages the inference stack: `vllm-mlx` LaunchAgent, `llama-swap`, MLX module derivations. Where models actually run.
 </Card>
 <Card
   title="nix-darwin"
   icon="apple"
-  href="/nix/nix-darwin">
+  href="/workstation/apps/nix-darwin">
   macOS host config. Composes `nix-ai` into the system flake so benchmarks have a reproducible environment.
 </Card>
 <Card
   title="Shared instructions"
   icon="book"
-  href="/ai-development/ai-assistant-instructions">
+  href="/agents/apps/ai-assistant-instructions">
   Shared model-routing and permission policy for AI clients.
 </Card>
 <Card

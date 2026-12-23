@@ -1,0 +1,130 @@
+---
+title: "Proxmox config"
+description: "Ansible roles that configure the Proxmox host itself: ZFS pools, networking, users, performance tuning, monitoring agents."
+page_type: "repo"
+---
+{/* projected from the authoring site; do not edit here */}
+import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
+
+OpenTofu made the box. This makes it Proxmox.
+
+<RepoMeta language="Shell" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/ansible-proxmox" />
+
+
+{/*Shape: linear chain, this repo's position. 3 nodes. Aspect ~3:1 LR.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  TP([tofu-proxmox<br/>provision])
+  AP([ansible-proxmox<br/>configure])
+  APA([ansible-proxmox-apps<br/>deploy])
+
+  TP --> AP --> APA
+
+  classDef done fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+  classDef here fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
+
+  class TP done
+  class AP here
+  class APA done
+
+  linkStyle default stroke:#4FB3A9,stroke-width:1.5px;
+```
+
+`ansible-proxmox` is the middle tier of the Proxmox stack. It owns everything that needs to be true
+about a Proxmox host *before* any workload runs on it. That includes ZFS, networking, swap, and CPU
+tuning, users, hardening, and monitoring agents.
+
+## What it does
+
+- Provisions ZFS pools and datasets with sensible defaults for VM and LXC storage
+- Realizes the OpenTofu `node_storage` contract (the `zfs_pools` role): creates datasets, sets quotas, and registers PVE storage. Pool creation from raw disks stays a per-host commissioning step
+- Sets up network bonding and bridges to match the homelab topology
+- Applies performance tuning (CPU governor, swap, sysctl) for VM density
+- Installs and configures monitoring agents that feed Splunk via Cribl
+- Hardens the host: SSH config, firewall rules, baseline auditd
+
+## How it fits
+
+| Upstream | Downstream |
+| --- | --- |
+| [Proxmox provisioning](/proxmox/apps/tofu-proxmox) hands over an inventory of new hosts | Configured Proxmox hosts ready for [Apps on Proxmox](/cicd/apps/ansible-proxmox-apps) |
+
+<RepoFit>
+Run once per host after OpenTofu finishes. Re-running is safe. Every role is idempotent.
+</RepoFit>
+
+## Inventory conventions
+
+- **Declare once.** A value true for every Proxmox node lives in `inventory/group_vars/proxmox/`; one true for
+  both rack servers lives in `group_vars/rack_servers.yml`. Never copy it into `host_vars`.
+- **Group plus node maps.** A map that needs per-node additions is a group `<var>_common` merged with a host
+  `<var>_node` through `combine(..., recursive=True)`. `sanoid_datasets` and `zfs_pools_vm_disk_properties`
+  use this pattern.
+- **Split at the token limit.** CI caps each file's size. A file that grows past it becomes a directory of
+  numbered files (`00-core.yml`, `01-storage.yml`); Ansible loads them with the same precedence.
+- **Name the storage, not the pool.** `pve_dataset_root_by_storage` maps each Proxmox storage id to its ZFS
+  dataset root from the node's own declared storage. Snapshot policies reference a storage, so they follow a
+  guest whose disk moves tier.
+- **Null-safe defaults.** Expressions over the published inventory use `default(x, true)`. The one-argument
+  form replaces only undefined values, so a published `null` passes through and fails later with an unrelated
+  parse error.
+- **Snapshots feed replication.** Replication pulls with `--no-sync-snap`, so a dataset without a local
+  snapshot policy is never copied off the node.
+- **Tests use synthetic values.** Test inventories and fixtures use placeholder names, never real node, pool or
+  dataset names.
+
+## Getting started
+
+<Steps>
+<Step title="Clone and enter the dev shell">
+`git clone https://github.com/dryvist/ansible-proxmox && cd ansible-proxmox && nix develop`
+</Step>
+<Step title="Point at the OpenTofu inventory">
+Ansible reads the host list that `tofu-proxmox` wrote out. The README covers the exact path and var precedence.
+</Step>
+<Step title="Required environment">
+The playbooks read host passwords, SSH keys, and monitoring tokens as environment variables.
+</Step>
+<Step title="Run the playbook">
+`ansible-playbook -i inventory site.yml`. The first run is the slow one; subsequent runs only converge what's drifted.
+</Step>
+</Steps>
+
+## Related repos
+
+<CardGroup>
+<Card
+  title="tofu-proxmox"
+  icon="server"
+  href="/proxmox/apps/tofu-proxmox">
+  The provisioner. Run this first.
+</Card>
+<Card
+  title="ansible-proxmox-apps"
+  icon="boxes-stacked"
+  href="/cicd/apps/ansible-proxmox-apps">
+  The app deployer. Run this third.
+</Card>
+<Card
+  title="Configuration overview"
+  icon="screwdriver-wrench"
+  href="/cicd/reference/ansible-configuration">
+  How all the Ansible repos fit together.
+</Card>
+<Card
+  title="Source on GitHub"
+  icon="github"
+  href="https://github.com/dryvist/ansible-proxmox">
+  Roles, inventory examples, full README.
+</Card>
+</CardGroup>

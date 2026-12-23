@@ -1,0 +1,144 @@
+---
+title: "Hermes operating profiles"
+description: "The shared prompt opening and memory-service rules for every Hermes profile."
+page_type: "explanation"
+---
+{/* projected from the authoring site; do not edit here */}
+The [runtime page](/agents/reference/agent-runtime) defines how a locked Hermes
+profile is rendered and called. This page owns the shared prompt opening and
+profile memory rules.
+
+## Shared prompt opening
+
+The prompt pack manifest entry named `base` supplies one shared base text. The
+role fetches the pack at a pinned commit and checks the base checksum before
+writing a soul.
+
+Every profile on every Hermes identity starts with the same base, byte for
+byte. The base is at most 1,200 characters, so each profile shares the same
+local-model prefix cache.
+
+The role writes `SOUL.md` in this order:
+
+1. The shared base text.
+2. One blank line.
+3. The profile's own soul, starting with the agent-kind fragment and then its
+   own text.
+
+## Profile memory
+
+Every rendered profile config sets both Hermes built-in memory switches to
+`false`. A profile with a bank uses the memory service as its provider. The
+bank holds conventions only.
+
+A nightly cleanup runs on a local model and removes memories that are not
+conventions. Old local memory files stay in a retired folder under the Hermes
+home. None is deleted.
+
+## What a profile is
+
+A profile is a fully independent `HERMES_HOME` directory, holding its own
+config, secrets file, persona, and skill set. A Kanban card selects it
+through its assignee. There is **one** shared gateway, dispatcher, Kanban
+board, and Slack bot per agent; no per-profile gateway service exists. A
+profile is the entire tool/credential envelope a worker runs under, covering
+MCP servers, native tools, secrets, and skills.
+
+A profile's config **overrides** the shared config; it does not merge with it.
+A named profile that omits something the default profile has simply does not
+get it. There is no fallback to the shared value. A job needing a tool must
+have that tool named on its assignee's profile, or the worker runs without it.
+
+**The isolation boundary is tools and credentials, not memory.** Profiles of
+one agent read and write the same memory bank by default. This is deliberate:
+it is what lets a `default`-profile job recall a card's findings after its
+assignee moves. But it also means a narrowly scoped profile can still recall
+anything any other profile of that bank ever wrote. Profile scoping is not a
+data boundary. Each tracker clerk declares its own Hindsight bank in context
+mode (automatic recall and retain, no memory tools); `semaphore-converge`
+keeps no memory.
+
+The shared bank is the agent's bank in the network memory provider, not the
+per-directory files. It is keyed by the agent's id, not sub-keyed by profile.
+So a profile resolves to its agent's bank unless its entry sets
+`memory_bank_id`. The `splunk-admin` profile sets it, so every Splunk job
+shares one Splunk bank. On the agent that owns the Splunk system, that bank is
+the agent's own bank. Separate agents derive separate banks and share nothing.
+
+## Kanban worker outcomes
+
+Every Kanban worker run ends with exactly one terminal call: use
+`kanban_complete` when the task is done or `kanban_block` when it cannot
+continue. If required access is missing or denied, block with
+`kind=needs_input` and request that prerequisite. Keep the assigned profile and
+identity; do not switch credentials. `[SILENT]` applies to cron delivery and
+never replaces the terminal call. The `kanban-lifecycle` addendum ships under
+`soul/profiles/` in the [`nix-hermes` bundle](https://github.com/dryvist/nix-hermes/pull/195).
+
+
+## Current roster
+
+Choosing a profile is the default action for new recurring work, not an
+advanced option. `default` is correct only for cross-domain, board-meta, or
+write-bearing GitHub work.
+
+- **`default`**
+  - Mission: Cross-domain, board-meta, or write-bearing GitHub.
+  - Has: Configured default tools.
+  - Must not have: —
+  - Plugins (target): Tracing, memory, guardrails.
+- **`splunk-admin`**
+  - Mission: Read-only SIEM: search, alert, and report.
+  - Placement: Only the roster agent that owns Splunk runs this profile. If no
+    agent owns Splunk, the default job identities run it.
+  - Has: Splunk + docs MCP, a Splunk-monitoring skill.
+  - Must not have: GitHub, incident-ticketing, other tools.
+  - Plugins (target): Tracing, memory, guardrails.
+- **`homelab-admin`**
+  - Mission: Incidents + fabric health.
+  - Has: Docs MCP, an incident-ticketing skill.
+  - Must not have: Splunk, GitHub, other tools.
+  - Plugins (target): Tracing, memory, Home Assistant (read and notify), guardrails.
+- **`github-maint`**
+  - Mission: Read-only repo review + proposals.
+  - Has: Docs MCP, a GitHub-issues skill, a **read-only** token.
+  - Must not have: Every GitHub write: no issues opened, no PRs filed, no comments posted.
+  - Plugins (target): Tracing, memory, guardrails.
+
+The plugin names, their status, and the packaging rules are in the
+[Hermes plugins](/hermes/apps/hermes-agent#plugins) section.
+
+`github-maint` is the one profile whose headline constraint is enforced by a
+credential rather than by tool availability. Every write call fails at the API.
+Its output leaves through Slack and a Kanban card, never a direct repository write.
+
+Adding a new profile means scoping it by what it must **not** reach, not by
+what it might someday need. A new capability is a new profile decision, not
+a widened existing one.
+
+## See also
+
+See Clerk agents for the narrow tracker
+profiles and how they are enabled. A clerk profile is locked. Each tracker
+clerk declares its own Hindsight bank in context mode (automatic recall and
+retain, no memory tools); `semaphore-converge` keeps no memory. None of them
+use the shared memory bank that this page describes.
+
+<CardGroup>
+<Card
+  title="Self-hosted AI agent"
+  icon="robot"
+  href="/hermes/apps/hermes-agent">
+  The container, brain, and multi-agent picture this page sits underneath.
+</Card>
+</CardGroup>
+
+## Related pages
+
+<CardGroup>
+<Card
+  title="Runtime"
+  href="/agents/reference/agent-runtime">
+  Profile rendering, schedules, and Git source checks.
+</Card>
+</CardGroup>

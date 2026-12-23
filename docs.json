@@ -54,131 +54,171 @@
     },
     {
       "source": "/networking",
-      "destination": "/infrastructure/vmid-network-tiers"
+      "destination": "/networking/reference/vmid-network-tiers"
     },
     {
       "source": "/backup",
-      "destination": "/infrastructure/zfs-backup-replication"
+      "destination": "/storage/reference/zfs-backup-replication"
     },
     {
       "source": "/monitoring",
-      "destination": "/observability/overview"
+      "destination": "/observability/reference/telemetry-overview"
     },
     {
       "source": "/firewall",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/autonomous-agents/secrets",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/comparison",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/env-files",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/golden-laws",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/how-it-fits-together",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/local-ai-isolation",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/overview",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/scrubbed-values",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/secrets-sync",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/sops-for-iac",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/ssh-access",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/aws-vault",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/bitwarden",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/bws",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/doppler",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/macos-keychain",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/openbao",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/security/tools/sops",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/infrastructure/secrets-sops",
-      "destination": "/architecture/overview"
+      "destination": "/about/reference/architecture"
     },
     {
       "source": "/autonomous-agents/github-access",
-      "destination": "/autonomous-agents/overview"
+      "destination": "/hermes/autonomous-agents"
     },
     {
       "source": "/autonomous-agents/roadmap",
-      "destination": "/autonomous-agents/overview"
+      "destination": "/hermes/autonomous-agents"
     },
     {
       "source": "/explainers/secrets-that-expire",
-      "destination": "/explainers/overview"
+      "destination": "/about/reference/explainers"
     },
     {
       "source": "/infrastructure/iac-tooling",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/infrastructure/applying-via-terrakube",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/infrastructure/tofu-aws/overview",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/infrastructure/tofu-aws/consuming-repo",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/infrastructure/terraform/overview",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
     },
     {
       "source": "/infrastructure/terraform/consuming-repo",
-      "destination": "/infrastructure/overview"
+      "destination": "/cicd/reference/iac-overview"
+    },
+    {
+      "source": "/about/homelab",
+      "destination": "/about/reference/homelab"
+    },
+    {
+      "source": "/about/jacob",
+      "destination": "/about/reference/jacob"
+    },
+    {
+      "source": "/about/reef",
+      "destination": "/about/reference/reef"
+    },
+    {
+      "source": "/agent-ops/goal-statement-library",
+      "destination": "/agents/reference/goal-statement-library"
+    },
+    {
+      "source": "/agent-ops/prompt-blocks",
+      "destination": "/agents/reference/prompt-blocks"
+    },
+    {
+      "source": "/agent-ops/small-model-prompts",
+      "destination": "/agents/reference/small-model-prompts"
+    },
+    {
+      "source": "/ai-development/agent-instruction-stack",
+      "destination": "/agents/reference/agent-instruction-stack"
+    },
+    {
+      "source": "/ai-development/ai-assistant-instructions",
+      "destination": "/agents/apps/ai-assistant-instructions"
+    },
+    {
+      "source": "/ai-development/ai-orchestration-stack",
+      "destination": "/automation/reference/ai-orchestration-stack"
+    },
+    {
+      "source": "/ai-development/claude-code-plugins",
+      "destination": "/agents/apps/claude-code-plugins"
     },
     {
       "source": "/ai-development/mcp-tool-plane",
@@ -189,12 +229,336 @@
       "destination": "/llm/reference/model-routing"
     },
     {
+      "source": "/ai-development/multi-model-review",
+      "destination": "/agents/how-to/multi-model-review"
+    },
+    {
+      "source": "/ai-development/oh-my-openagent",
+      "destination": "/agents/apps/oh-my-openagent"
+    },
+    {
+      "source": "/ai-development/overview",
+      "destination": "/agents/reference/ai-coding-pipeline"
+    },
+    {
+      "source": "/ai-development/repo-boundaries",
+      "destination": "/agents/reference/repo-boundaries"
+    },
+    {
+      "source": "/ai-development/skills/codeql-resolution",
+      "destination": "/agents/apps/codeql-resolution"
+    },
+    {
+      "source": "/ai-development/skills/overview",
+      "destination": "/agents/apps/skills"
+    },
+    {
+      "source": "/ai-development/skills/ship-and-finalize",
+      "destination": "/agents/apps/ship-and-finalize"
+    },
+    {
+      "source": "/architecture/ai-pipeline",
+      "destination": "/agents/reference/ai-pipeline"
+    },
+    {
+      "source": "/architecture/data-pipelines",
+      "destination": "/observability/reference/data-pipelines"
+    },
+    {
+      "source": "/architecture/overview",
+      "destination": "/about/reference/architecture"
+    },
+    {
+      "source": "/automation/cloud-pipelines/overview",
+      "destination": "/cicd/reference/cloud-pipelines"
+    },
+    {
+      "source": "/automation/issue-to-pr-pipeline",
+      "destination": "/cicd/apps/issue-to-pr-pipeline"
+    },
+    {
+      "source": "/automation/overview",
+      "destination": "/agents/reference/issue-to-pr-overview"
+    },
+    {
+      "source": "/automation/repos/ai-llm-prompts",
+      "destination": "/agents/apps/ai-llm-prompts"
+    },
+    {
+      "source": "/automation/repos/ai-workflows",
+      "destination": "/cicd/apps/ai-workflows"
+    },
+    {
+      "source": "/automation/repos/claude-code-routines",
+      "destination": "/agents/apps/claude-code-routines"
+    },
+    {
+      "source": "/automation/repos/llm-prompt-evals",
+      "destination": "/agents/apps/llm-prompt-evals"
+    },
+    {
+      "source": "/automation/scheduled-routines/overview",
+      "destination": "/agents/apps/scheduled-routines"
+    },
+    {
+      "source": "/autonomous-agents/harness-trust-tiers",
+      "destination": "/agents/reference/harness-trust-tiers"
+    },
+    {
+      "source": "/autonomous-agents/herdr",
+      "destination": "/agents/apps/herdr"
+    },
+    {
+      "source": "/autonomous-agents/hermes-agent",
+      "destination": "/hermes/apps/hermes-agent"
+    },
+    {
+      "source": "/autonomous-agents/hermes-operating-profiles",
+      "destination": "/hermes/reference/operating-profiles"
+    },
+    {
+      "source": "/autonomous-agents/incident-management",
+      "destination": "/productivity/apps/incident-management"
+    },
+    {
+      "source": "/autonomous-agents/network-source-of-truth",
+      "destination": "/networking/apps/nautobot-source-of-truth"
+    },
+    {
+      "source": "/autonomous-agents/overview",
+      "destination": "/hermes/autonomous-agents"
+    },
+    {
+      "source": "/autonomous-agents/runtime",
+      "destination": "/agents/reference/agent-runtime"
+    },
+    {
+      "source": "/autonomous-agents/task-management",
+      "destination": "/productivity/reference/task-management"
+    },
+    {
+      "source": "/conventions/branch-conventions",
+      "destination": "/cicd/reference/branch-conventions"
+    },
+    {
+      "source": "/conventions/commit-conventions",
+      "destination": "/cicd/reference/commit-conventions"
+    },
+    {
+      "source": "/conventions/data-protection-classes",
+      "destination": "/storage/reference/data-protection-classes"
+    },
+    {
+      "source": "/conventions/diagramming",
+      "destination": "/about/docs/diagramming"
+    },
+    {
+      "source": "/conventions/documentation-standards",
+      "destination": "/about/docs/documentation-standards"
+    },
+    {
+      "source": "/conventions/drive-reliability",
+      "destination": "/storage/reference/drive-reliability"
+    },
+    {
+      "source": "/conventions/generated-projection",
+      "destination": "/about/docs/generated-projection"
+    },
+    {
+      "source": "/conventions/git-transport",
+      "destination": "/cicd/reference/git-transport"
+    },
+    {
+      "source": "/conventions/mermaid-links",
+      "destination": "/about/docs/mermaid-links"
+    },
+    {
+      "source": "/conventions/mermaid-style",
+      "destination": "/about/docs/mermaid-style"
+    },
+    {
+      "source": "/conventions/no-scripts",
+      "destination": "/cicd/reference/no-scripts"
+    },
+    {
+      "source": "/conventions/org-gitignore",
+      "destination": "/cicd/reference/org-gitignore"
+    },
+    {
+      "source": "/conventions/overview",
+      "destination": "/cicd/reference/repository-conventions"
+    },
+    {
+      "source": "/conventions/pr-conventions",
+      "destination": "/cicd/reference/pr-conventions"
+    },
+    {
+      "source": "/conventions/pre-commit",
+      "destination": "/cicd/reference/pre-commit"
+    },
+    {
+      "source": "/conventions/readme-conventions",
+      "destination": "/cicd/reference/readme-conventions"
+    },
+    {
+      "source": "/explainers/clusters-and-quorum",
+      "destination": "/proxmox/reference/clusters-and-quorum"
+    },
+    {
+      "source": "/explainers/one-login-for-everything",
+      "destination": "/about/reference/one-login-for-everything"
+    },
+    {
+      "source": "/explainers/overview",
+      "destination": "/about/reference/explainers"
+    },
+    {
+      "source": "/explainers/staying-up-when-a-machine-dies",
+      "destination": "/storage/reference/backup-replication-failover"
+    },
+    {
+      "source": "/explainers/what-is-a-hypervisor",
+      "destination": "/proxmox/reference/what-is-a-hypervisor"
+    },
+    {
+      "source": "/github/apps/jacobpevans-autonomous-agents",
+      "destination": "/cicd/apps/jacobpevans-autonomous-agents"
+    },
+    {
+      "source": "/github/apps/jacobpevans-claude-admin",
+      "destination": "/cicd/apps/claude-admin"
+    },
+    {
+      "source": "/github/apps/jacobpevans-github-actions",
+      "destination": "/cicd/apps/github-actions"
+    },
+    {
+      "source": "/github/apps/jacobpevans-release-please",
+      "destination": "/cicd/apps/release-please"
+    },
+    {
+      "source": "/github/apps/jacobs-agent-smith",
+      "destination": "/cicd/apps/jacobs-agent-smith"
+    },
+    {
+      "source": "/github/apps/jacobs-hermes-agent",
+      "destination": "/cicd/apps/jacobs-hermes-agent"
+    },
+    {
+      "source": "/how-it-fits-together",
+      "destination": "/about/reference/how-it-fits-together"
+    },
+    {
+      "source": "/infrastructure/cicd/dependency-automation",
+      "destination": "/cicd/reference/dependency-automation"
+    },
+    {
+      "source": "/infrastructure/cicd/git-signing",
+      "destination": "/cicd/reference/git-signing"
+    },
+    {
+      "source": "/infrastructure/cicd/overview",
+      "destination": "/cicd/reference/ci-cd-overview"
+    },
+    {
+      "source": "/infrastructure/cicd/policy",
+      "destination": "/cicd/reference/policy"
+    },
+    {
+      "source": "/infrastructure/configuration/overview",
+      "destination": "/cicd/reference/ansible-configuration"
+    },
+    {
+      "source": "/infrastructure/data-platform-resilience",
+      "destination": "/database/data-platform-resilience"
+    },
+    {
+      "source": "/infrastructure/deployment-state-contract",
+      "destination": "/cicd/reference/deployment-state-contract"
+    },
+    {
+      "source": "/infrastructure/dns-architecture",
+      "destination": "/networking/reference/dns-architecture"
+    },
+    {
+      "source": "/infrastructure/kubernetes-overview",
+      "destination": "/observability/apps/kubernetes-overview"
+    },
+    {
+      "source": "/infrastructure/legacy-bmc-tactics",
+      "destination": "/proxmox/how-to/legacy-bmc-tactics"
+    },
+    {
+      "source": "/infrastructure/lxc-vs-docker",
+      "destination": "/proxmox/decisions/lxc-vs-docker"
+    },
+    {
+      "source": "/infrastructure/mac-homelab-setup",
+      "destination": "/workstation/how-to/private-wifi-address"
+    },
+    {
       "source": "/infrastructure/media-stack",
       "destination": "/media/apps/media-stack"
     },
     {
+      "source": "/infrastructure/overview",
+      "destination": "/cicd/reference/iac-overview"
+    },
+    {
+      "source": "/infrastructure/packer-windows-proxmox",
+      "destination": "/proxmox/how-to/packer-windows-traps"
+    },
+    {
       "source": "/infrastructure/repos/ansible-proxmox-ai",
       "destination": "/llm/apps/ansible-proxmox-ai"
+    },
+    {
+      "source": "/infrastructure/repos/ansible-proxmox-apps",
+      "destination": "/cicd/apps/ansible-proxmox-apps"
+    },
+    {
+      "source": "/infrastructure/repos/ansible-proxmox",
+      "destination": "/proxmox/apps/ansible-proxmox"
+    },
+    {
+      "source": "/infrastructure/repos/orbstack-kubernetes",
+      "destination": "/observability/apps/orbstack-kubernetes"
+    },
+    {
+      "source": "/infrastructure/repos/tofu-github",
+      "destination": "/cicd/apps/tofu-github"
+    },
+    {
+      "source": "/infrastructure/repos/tofu-proxmox",
+      "destination": "/proxmox/apps/tofu-proxmox"
+    },
+    {
+      "source": "/infrastructure/repos/tofu-unifi",
+      "destination": "/networking/apps/tofu-unifi"
+    },
+    {
+      "source": "/infrastructure/tofu-aws/aws-bootstrap",
+      "destination": "/cicd/how-to/aws-bootstrap"
+    },
+    {
+      "source": "/infrastructure/tofu-check-placement",
+      "destination": "/cicd/reference/tofu-check-placement"
+    },
+    {
+      "source": "/infrastructure/vmid-network-tiers",
+      "destination": "/networking/reference/vmid-network-tiers"
+    },
+    {
+      "source": "/infrastructure/vpn-egress-failover",
+      "destination": "/networking/reference/vpn-egress-failover"
+    },
+    {
+      "source": "/infrastructure/zfs-backup-replication",
+      "destination": "/storage/reference/zfs-backup-replication"
+    },
+    {
+      "source": "/introduction",
+      "destination": "/about/reference/introduction"
     },
     {
       "source": "/local-llm/apple-silicon",
@@ -207,6 +571,10 @@
     {
       "source": "/local-llm/choosing-a-model",
       "destination": "/llm/reference/choosing-a-model"
+    },
+    {
+      "source": "/local-llm/context",
+      "destination": "/agents/reference/agent-context"
     },
     {
       "source": "/local-llm/distributed",
@@ -249,12 +617,80 @@
       "destination": "/llm/how-to/verifying-the-instrument"
     },
     {
+      "source": "/nix/nix-ai",
+      "destination": "/agents/apps/nix-ai"
+    },
+    {
+      "source": "/nix/nix-claude-code",
+      "destination": "/agents/apps/nix-claude-code"
+    },
+    {
+      "source": "/nix/nix-darwin",
+      "destination": "/workstation/apps/nix-darwin"
+    },
+    {
+      "source": "/nix/nix-devenv",
+      "destination": "/workstation/apps/nix-devenv"
+    },
+    {
+      "source": "/nix/nix-home",
+      "destination": "/workstation/apps/nix-home"
+    },
+    {
+      "source": "/nix/overview",
+      "destination": "/workstation/reference/nix-overview"
+    },
+    {
+      "source": "/nix/package-placement",
+      "destination": "/workstation/reference/package-placement"
+    },
+    {
+      "source": "/observability/llm-observability",
+      "destination": "/observability/reference/llm-tracing"
+    },
+    {
+      "source": "/observability/monitoring-agents",
+      "destination": "/observability/reference/collectors"
+    },
+    {
+      "source": "/observability/overview",
+      "destination": "/observability/reference/telemetry-overview"
+    },
+    {
+      "source": "/observability/phoenix",
+      "destination": "/observability/apps/phoenix"
+    },
+    {
+      "source": "/observability/pipeline-flows",
+      "destination": "/observability/reference/pipeline-flows"
+    },
+    {
+      "source": "/observability/splunk-frozen-restore",
+      "destination": "/observability/how-to/splunk-frozen-restore"
+    },
+    {
+      "source": "/observability/splunk-silent-failure-modes",
+      "destination": "/observability/how-to/splunk-silent-failure-modes"
+    },
+    {
+      "source": "/repositories",
+      "destination": "/about/reference/repositories"
+    },
+    {
+      "source": "/tools/automation",
+      "destination": "/about/docs/docs-automation"
+    },
+    {
       "source": "/tools/bifrost",
       "destination": "/llm/apps/bifrost"
     },
     {
       "source": "/tools/mlx-benchmarks",
       "destination": "/llm/apps/mlx-benchmarks"
+    },
+    {
+      "source": "/tools/overview",
+      "destination": "/cicd/reference/tools"
     }
   ],
   "colors": {
@@ -303,102 +739,67 @@
   "navigation": {
     "dropdowns": [
       {
-        "dropdown": "Overview",
-        "icon": "compass",
-        "groups": [
-          {
-            "group": "Start here",
-            "pages": [
-              "introduction",
-              "how-it-fits-together",
-              "repositories"
-            ]
-          },
-          {
-            "group": "Explainers",
-            "pages": [
-              "explainers/overview",
-              "explainers/what-is-a-hypervisor",
-              "explainers/clusters-and-quorum",
-              "explainers/staying-up-when-a-machine-dies",
-              "explainers/one-login-for-everything"
-            ]
-          },
-          {
-            "group": "Architecture",
-            "pages": [
-              "architecture/overview",
-              "architecture/data-pipelines",
-              "architecture/ai-pipeline"
-            ]
-          },
-          {
-            "group": "About",
-            "pages": [
-              "about/jacob",
-              "about/homelab",
-              "about/reef"
-            ]
-          }
-        ]
-      },
-      {
         "dropdown": "Homelab infrastructure",
         "icon": "server",
         "groups": [
           {
             "group": "Infrastructure",
             "pages": [
-              "infrastructure/overview",
-              "infrastructure/deployment-state-contract",
-              "infrastructure/configuration/overview",
-              {
-                "group": "Compute and networking",
-                "pages": [
-                  "infrastructure/dns-architecture",
-                  "infrastructure/vmid-network-tiers",
-                  "infrastructure/kubernetes-overview",
-                  "infrastructure/lxc-vs-docker",
-                  "infrastructure/packer-windows-proxmox",
-                  "infrastructure/vpn-egress-failover",
-                  "infrastructure/legacy-bmc-tactics",
-                  "infrastructure/mac-homelab-setup"
-                ]
-              },
               {
                 "group": "Storage and media",
                 "pages": [
-                  "infrastructure/zfs-backup-replication",
-                  "infrastructure/data-platform-resilience",
-                  "media/apps/media-stack"
+                  "media/apps/media-stack",
+                  "database/data-platform-resilience",
+                  "storage/reference/zfs-backup-replication"
                 ]
               },
               {
                 "group": "Repos",
                 "pages": [
-                  "infrastructure/repos/tofu-proxmox",
-                  "infrastructure/repos/tofu-unifi",
-                  "infrastructure/repos/tofu-github",
-                  "infrastructure/repos/ansible-proxmox",
-                  "infrastructure/repos/ansible-proxmox-apps",
-                  "infrastructure/repos/orbstack-kubernetes",
-                  "llm/apps/ansible-proxmox-ai"
-                ]
-              },
-              {
-                "group": "CI/CD",
-                "pages": [
-                  "infrastructure/cicd/overview",
-                  "infrastructure/cicd/policy",
-                  "infrastructure/cicd/dependency-automation",
-                  "infrastructure/cicd/git-signing",
-                  "infrastructure/tofu-check-placement"
+                  "llm/apps/ansible-proxmox-ai",
+                  "cicd/apps/ansible-proxmox-apps",
+                  "cicd/apps/tofu-github",
+                  "networking/apps/tofu-unifi",
+                  "observability/apps/orbstack-kubernetes",
+                  "proxmox/apps/ansible-proxmox",
+                  "proxmox/apps/tofu-proxmox"
                 ]
               },
               {
                 "group": "OpenTofu on AWS",
                 "pages": [
-                  "infrastructure/tofu-aws/aws-bootstrap"
+                  "cicd/how-to/aws-bootstrap"
+                ]
+              },
+              "cicd/reference/ansible-configuration",
+              {
+                "group": "CI",
+                "pages": [
+                  {
+                    "group": "CD",
+                    "pages": [
+                      "cicd/reference/ci-cd-overview",
+                      "cicd/reference/dependency-automation",
+                      "cicd/reference/git-signing",
+                      "cicd/reference/policy",
+                      "cicd/reference/tofu-check-placement"
+                    ]
+                  }
+                ]
+              },
+              "cicd/reference/deployment-state-contract",
+              "cicd/reference/iac-overview",
+              {
+                "group": "Compute and networking",
+                "pages": [
+                  "networking/reference/dns-architecture",
+                  "networking/reference/vmid-network-tiers",
+                  "networking/reference/vpn-egress-failover",
+                  "observability/apps/kubernetes-overview",
+                  "proxmox/decisions/lxc-vs-docker",
+                  "proxmox/how-to/legacy-bmc-tactics",
+                  "proxmox/how-to/packer-windows-traps",
+                  "workstation/how-to/private-wifi-address"
                 ]
               }
             ]
@@ -406,12 +807,6 @@
           {
             "group": "Observability",
             "pages": [
-              "observability/overview",
-              "observability/llm-observability",
-              "observability/phoenix",
-              "observability/pipeline-flows",
-              "observability/splunk-frozen-restore",
-              "observability/splunk-silent-failure-modes",
               {
                 "group": "Repos",
                 "pages": [
@@ -420,33 +815,39 @@
                   "observability/repos/cc-edge-the-mac-pack"
                 ]
               },
-              "observability/monitoring-agents"
+              "observability/apps/phoenix",
+              "observability/how-to/splunk-frozen-restore",
+              "observability/how-to/splunk-silent-failure-modes",
+              "observability/reference/collectors",
+              "observability/reference/llm-tracing",
+              "observability/reference/pipeline-flows",
+              "observability/reference/telemetry-overview"
             ]
           },
           {
             "group": "Automation",
             "pages": [
-              "automation/overview",
-              "automation/issue-to-pr-pipeline",
               {
-                "group": "Cloud pipelines",
+                "group": "Repos",
                 "pages": [
-                  "automation/cloud-pipelines/overview"
+                  "agents/apps/ai-llm-prompts",
+                  "agents/apps/claude-code-routines",
+                  "agents/apps/llm-prompt-evals",
+                  "cicd/apps/ai-workflows"
                 ]
               },
               {
                 "group": "Scheduled routines",
                 "pages": [
-                  "automation/scheduled-routines/overview"
+                  "agents/apps/scheduled-routines"
                 ]
               },
+              "agents/reference/issue-to-pr-overview",
+              "cicd/apps/issue-to-pr-pipeline",
               {
-                "group": "Repos",
+                "group": "Cloud pipelines",
                 "pages": [
-                  "automation/repos/ai-workflows",
-                  "automation/repos/ai-llm-prompts",
-                  "automation/repos/claude-code-routines",
-                  "automation/repos/llm-prompt-evals"
+                  "cicd/reference/cloud-pipelines"
                 ]
               }
             ]
@@ -458,24 +859,24 @@
         "icon": "screwdriver-wrench",
         "groups": [
           {
-            "group": "Nix ecosystem",
+            "group": "Tools",
             "pages": [
-              "nix/overview",
-              "nix/nix-darwin",
-              "nix/nix-home",
-              "nix/nix-ai",
-              "nix/nix-devenv",
-              "nix/nix-claude-code",
-              "nix/package-placement"
+              "llm/apps/bifrost",
+              "llm/apps/mlx-benchmarks",
+              "about/docs/docs-automation",
+              "cicd/reference/tools"
             ]
           },
           {
-            "group": "Tools",
+            "group": "Nix ecosystem",
             "pages": [
-              "tools/overview",
-              "tools/automation",
-              "llm/apps/bifrost",
-              "llm/apps/mlx-benchmarks"
+              "agents/apps/nix-ai",
+              "agents/apps/nix-claude-code",
+              "workstation/apps/nix-darwin",
+              "workstation/apps/nix-devenv",
+              "workstation/apps/nix-home",
+              "workstation/reference/nix-overview",
+              "workstation/reference/package-placement"
             ]
           }
         ]
@@ -487,52 +888,31 @@
           {
             "group": "AI development",
             "pages": [
-              "ai-development/overview",
-              "ai-development/ai-orchestration-stack",
-              "ai-development/multi-model-review",
-              "ai-development/oh-my-openagent",
-              "ai-development/agent-instruction-stack",
-              "autonomous-agents/hermes-agent",
-              "autonomous-agents/hermes-operating-profiles",
-              "ai-development/repo-boundaries",
-              "ai-development/ai-assistant-instructions",
-              "ai-development/claude-code-plugins",
+              "llm/reference/mcp-tool-plane",
+              "llm/reference/model-routing",
+              "agents/apps/ai-assistant-instructions",
+              "agents/apps/claude-code-plugins",
               {
                 "group": "Skills",
                 "pages": [
-                  "ai-development/skills/overview",
-                  "ai-development/skills/ship-and-finalize",
-                  "ai-development/skills/codeql-resolution"
+                  "agents/apps/codeql-resolution",
+                  "agents/apps/ship-and-finalize",
+                  "agents/apps/skills"
                 ]
               },
-              "llm/reference/mcp-tool-plane",
-              "llm/reference/model-routing"
-            ]
-          },
-          {
-            "group": "Autonomous agents",
-            "pages": [
-              "autonomous-agents/overview",
-              "autonomous-agents/runtime",
-              "autonomous-agents/herdr",
-              "autonomous-agents/harness-trust-tiers",
-              "autonomous-agents/task-management",
-              "autonomous-agents/incident-management",
-              "autonomous-agents/network-source-of-truth"
-            ]
-          },
-          {
-            "group": "Agent ops",
-            "pages": [
-              "agent-ops/goal-statement-library",
-              "agent-ops/prompt-blocks",
-              "agent-ops/small-model-prompts"
+              "agents/apps/oh-my-openagent",
+              "agents/how-to/multi-model-review",
+              "agents/reference/agent-instruction-stack",
+              "agents/reference/ai-coding-pipeline",
+              "agents/reference/repo-boundaries",
+              "automation/reference/ai-orchestration-stack",
+              "hermes/apps/hermes-agent",
+              "hermes/reference/operating-profiles"
             ]
           },
           {
             "group": "Local LLM",
             "pages": [
-              "local-llm/context",
               "llm/apps/apple-silicon",
               "llm/apps/mac-studio",
               "llm/how-to/verifying-the-instrument",
@@ -545,7 +925,28 @@
               "llm/reference/nix-serving-stack",
               "llm/reference/prompt-cache-concurrency",
               "llm/reference/self-hosted-chatgpt",
-              "llm/reference/speculative-decoding"
+              "llm/reference/speculative-decoding",
+              "agents/reference/agent-context"
+            ]
+          },
+          {
+            "group": "Autonomous agents",
+            "pages": [
+              "agents/apps/herdr",
+              "agents/reference/agent-runtime",
+              "agents/reference/harness-trust-tiers",
+              "hermes/autonomous-agents",
+              "networking/apps/nautobot-source-of-truth",
+              "productivity/apps/incident-management",
+              "productivity/reference/task-management"
+            ]
+          },
+          {
+            "group": "Agent ops",
+            "pages": [
+              "agents/reference/goal-statement-library",
+              "agents/reference/prompt-blocks",
+              "agents/reference/small-model-prompts"
             ]
           }
         ]
@@ -557,40 +958,40 @@
           {
             "group": "Conventions",
             "pages": [
-              "conventions/overview",
               {
-                "group": "Git and GitHub",
+                "group": "Documentation standards",
                 "pages": [
-                  "conventions/commit-conventions",
-                  "conventions/branch-conventions",
-                  "conventions/pr-conventions",
-                  "conventions/git-transport",
-                  "conventions/pre-commit"
+                  "about/docs/diagramming",
+                  "about/docs/documentation-standards",
+                  "about/docs/mermaid-links",
+                  "about/docs/mermaid-style"
                 ]
               },
               {
                 "group": "Repository standards",
                 "pages": [
-                  "conventions/readme-conventions",
-                  "conventions/generated-projection",
-                  "conventions/org-gitignore",
-                  "conventions/no-scripts"
+                  "about/docs/generated-projection",
+                  "cicd/reference/no-scripts",
+                  "cicd/reference/org-gitignore",
+                  "cicd/reference/readme-conventions"
                 ]
               },
               {
-                "group": "Documentation standards",
+                "group": "Git and GitHub",
                 "pages": [
-                  "conventions/documentation-standards",
-                  "conventions/diagramming",
-                  "conventions/mermaid-style",
-                  "conventions/mermaid-links"
+                  "cicd/reference/branch-conventions",
+                  "cicd/reference/commit-conventions",
+                  "cicd/reference/git-transport",
+                  "cicd/reference/pr-conventions",
+                  "cicd/reference/pre-commit"
                 ]
               },
+              "cicd/reference/repository-conventions",
               {
                 "group": "Data and storage",
                 "pages": [
-                  "conventions/data-protection-classes",
-                  "conventions/drive-reliability"
+                  "storage/reference/data-protection-classes",
+                  "storage/reference/drive-reliability"
                 ]
               }
             ]
@@ -598,12 +999,52 @@
           {
             "group": "GitHub",
             "pages": [
-              "github/apps/jacobpevans-release-please",
-              "github/apps/jacobs-agent-smith",
-              "github/apps/jacobs-hermes-agent",
-              "github/apps/jacobpevans-github-actions",
-              "github/apps/jacobpevans-autonomous-agents",
-              "github/apps/jacobpevans-claude-admin"
+              "cicd/apps/claude-admin",
+              "cicd/apps/github-actions",
+              "cicd/apps/jacobpevans-autonomous-agents",
+              "cicd/apps/jacobs-agent-smith",
+              "cicd/apps/jacobs-hermes-agent",
+              "cicd/apps/release-please"
+            ]
+          }
+        ]
+      },
+      {
+        "dropdown": "Overview",
+        "icon": "book",
+        "groups": [
+          {
+            "group": "Architecture",
+            "pages": [
+              "about/reference/architecture",
+              "agents/reference/ai-pipeline",
+              "observability/reference/data-pipelines"
+            ]
+          },
+          {
+            "group": "Explainers",
+            "pages": [
+              "about/reference/explainers",
+              "about/reference/one-login-for-everything",
+              "proxmox/reference/clusters-and-quorum",
+              "proxmox/reference/what-is-a-hypervisor",
+              "storage/reference/backup-replication-failover"
+            ]
+          },
+          {
+            "group": "About",
+            "pages": [
+              "about/reference/homelab",
+              "about/reference/jacob",
+              "about/reference/reef"
+            ]
+          },
+          {
+            "group": "Start here",
+            "pages": [
+              "about/reference/how-it-fits-together",
+              "about/reference/introduction",
+              "about/reference/repositories"
             ]
           }
         ]

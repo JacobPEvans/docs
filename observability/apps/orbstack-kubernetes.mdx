@@ -1,0 +1,145 @@
+---
+title: "OrbStack Kubernetes"
+description: "Local Kubernetes cluster on macOS (OrbStack) running the monitoring stack: OTEL Collector, Cribl Edge, Cribl Stream, MCP server."
+page_type: "repo"
+---
+{/* projected from the authoring site; do not edit here */}
+import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
+
+The Mac control plane for the local AI stack: OTEL, two Cribl Edges, and a Cribl Stream, all in one OrbStack cluster.
+
+<RepoMeta language="Shell" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/orbstack-kubernetes" />
+
+`orbstack-kubernetes` is the Kustomize-based manifest set for a local Kubernetes cluster on
+[OrbStack](https://orbstack.dev/). It runs the AI-development monitoring stack in a single
+`monitoring` namespace. The stack has five StatefulSets: an OTEL Collector, two Cribl Edges (one cloud-managed,
+one standalone), a local Cribl Stream, and a Cribl MCP server.
+
+
+{/*Shape: component/hub, two egresses. 5 nodes. Aspect ~3:1 LR.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart LR
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  subgraph orb["OrbStack · monitoring namespace"]
+  Otel(["otel-collector"])
+  Edge(["cribl-edge-standalone"])
+  Stream(["cribl-stream-standalone"])
+  Managed(["cribl-edge-managed"])
+  end
+  Splunk[("Splunk HEC")]
+  Cloud[("Cribl Cloud")]
+
+  Edge --> Stream
+  Otel --> Stream
+  Stream --> Splunk
+  Managed --> Cloud
+
+  class Edge src
+  class Otel,Stream,Managed hop
+  class Splunk,Cloud sink
+
+  linkStyle default stroke:#4FB3A9,stroke-width:1.5px;
+```
+
+## Architecture invariant
+
+**Edge → Stream → Splunk is the only allowed data path.** The standalone Cribl Edge talks to the
+standalone Cribl Stream over HEC port 8088. It never talks directly to Splunk. Stream is the only
+component with Splunk egress. Network policies in the manifest set enforce this. No one can
+shortcut it.
+
+## What runs in the cluster
+
+| StatefulSet | Role | UI |
+| --- | --- | --- |
+| `otel-collector` | OTLP receiver, forwards to local Cribl Stream | — |
+| `cribl-edge-managed` | Edge managed from Cribl's hosted service, which it forwards to | — |
+| `cribl-edge-standalone` | Local Edge with three packs ([claude-code-otel](https://github.com/JacobPEvans-personal/cc-edge-claude-code-otel), [gemini-antigravity-io](https://github.com/JacobPEvans-personal/cc-edge-gemini-antigravity-io), [vscode-io](https://github.com/JacobPEvans-personal/cc-edge-vscode-io)), forwards to local Stream | :30910 |
+| `cribl-stream-standalone` | Local Stream leader, [Copilot REST collector](https://github.com/JacobPEvans-personal/cc-stream-github-copilot-rest-io) pack, outputs to Splunk HEC | :30900 |
+| `cribl-mcp-server` | MCP API surface of Cribl's hosted service for Claude Code | :30030 |
+
+Four `healthchecks.io` CronJobs ping every 5 minutes as dead-man switches: `pipeline-heartbeat`, `heartbeat-splunk`, `heartbeat-edge`, `heartbeat-otel`.
+
+## How it fits
+
+| Upstream | Downstream |
+| --- | --- |
+| AI coding tools (Claude Code, Gemini, VS Code, Copilot) emit OTLP to the cluster | Local Stream forwards over HEC to the [homelab Splunk](/observability/repos/ansible-splunk); Edge-managed also reports to Cribl's hosted service |
+
+<RepoFit>
+The macOS development counterpart to the homelab Cribl Edge tier. Same data shape, different host.
+The design makes a session on the laptop produce the same telemetry as one on a workstation behind
+the homelab Edge.
+</RepoFit>
+
+## Overlays
+
+Base manifests in `k8s/monitoring/` use the literal string `PLACEHOLDER_HOME_DIR` for hostPath volumes;
+the base never replaces it. `scripts/generate-overlay.sh` produces the gitignored
+`k8s/overlays/local/` at deploy time.
+
+## Getting started
+
+<Steps>
+<Step title="Activate the dev shell">
+From the repository root, run `direnv allow`. The shell provides kubectl, kubectx, helm,
+kustomize, kubeconform, kube-linter, conftest, pluto, k9s, stern, kind, jq, and yq.
+</Step>
+<Step title="Verify deployment">
+Run `make status`.
+</Step>
+<Step title="Run the tests">
+`make test-all` chains unit → smoke → pipeline → forwarding → sourcetypes. CI enforces the same chain on every PR.
+</Step>
+</Steps>
+
+## CI and the self-hosted runner
+
+E2E tests run on a self-hosted ARM64 runner **on the laptop** while it is
+powered on. The runner is a stock `myoung34/github-runner:ubuntu-jammy` container with
+`EPHEMERAL=1`, managed by `docker/actions-runner/docker-compose.yml`. A macOS
+LaunchAgent invokes `make runner-foreground` for boot persistence.
+`make runner-doctor` is the deep health check. The runner requires OrbStack.
+
+That laptop runner is **not** the always-on Mac Studio fleet (**mac-fleet**,
+GitHub group still named `llm-runners`). Studio jobs are Linux ARM64 inside
+an Apple container. Pin them with `apple-container` so they cannot land here.
+See [CI/CD overview](/cicd/reference/ci-cd-overview).
+
+## Related repos
+
+<CardGroup>
+<Card
+  title="cc-edge-the-mac-pack"
+  icon="apple"
+  href="/observability/repos/cc-edge-the-mac-pack">
+  The macOS-native Cribl Edge pack — captures host telemetry that this cluster does not.
+</Card>
+<Card
+  title="Monitoring agents"
+  icon="chart-line"
+  href="/observability/reference/collectors">
+  Cross-stack view of every collector and where it runs.
+</Card>
+<Card
+  title="LXC vs Docker decision tree"
+  icon="cube"
+  href="/proxmox/decisions/lxc-vs-docker">
+  Why the homelab Edge is LXC and this one is K8s/OrbStack.
+</Card>
+<Card
+  title="Source on GitHub"
+  icon="github"
+  href="https://github.com/dryvist/orbstack-kubernetes">
+  Full manifest set, Makefile, deployment scripts.
+</Card>
+</CardGroup>

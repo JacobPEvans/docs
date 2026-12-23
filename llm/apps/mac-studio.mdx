@@ -11,7 +11,7 @@ The stationary Mac Studio (M4 Max, 128 GB Unified Memory) acts as the always-on 
 host. It also runs the org's **mac-fleet** GitHub Actions runner (Linux ARM64 inside an Apple
 container; GitHub still names the group `llm-runners`). That runner is live and idle when no job is
 queued. It is not `macos-latest`, and it is not a laptop runner. See [CI/CD
-overview](/infrastructure/cicd/overview).
+overview](/cicd/reference/ci-cd-overview).
 
 
 ## What is actually loaded
@@ -194,7 +194,7 @@ assignments or current serving performance:
   disconnect guard (300 s) was aborting legitimate long agentic generations mid-stream (observed: a
   6,320-token request aborted at 301.2 s), which surfaced downstream as an "invalid tool call" with
   empty content. The guard now reaps only genuinely orphaned work; the client owns the real deadline
-  (see [Self-hosted AI agent → Reliability](/autonomous-agents/hermes-agent)).
+  (see [Self-hosted AI agent → Reliability](/hermes/apps/hermes-agent)).
 * **80 B deep-escalation token budget**: The on-demand `Qwen3-Next-80B-A3B-Thinking-4bit` reasoning
   brain's multi-turn slip is token-budget truncation (`finish_reason: length`), not tool-format
   degradation. A direct A/B (thinking ON, 20 rounds) runs **20/20** at an **8,192**-token budget

@@ -1,0 +1,136 @@
+---
+title: "AI orchestration stack"
+description: "The homelab's current orchestration substrate for LLM workflows and agents: scheduled event automation, an agent intake service, and a self-hosted LangGraph server."
+page_type: "explanation"
+---
+{/* projected from the authoring site; do not edit here */}
+The homelab runs a self-hosted layer for building LLM workflows and agents on top
+of its [private model serving](/llm/reference/local-inference). Repository events and
+external agent intake carry production work today. The stateful graph service
+needs a host-level status check before a flow depends on it:
+
+- **Scheduled event automation** handles repository events. Pull-request
+  handling follows [PR conventions](/cicd/reference/pr-conventions#life-cycle).
+- **An agent intake service** for scheduled and agentic work: signed webhooks and
+  a job API queue the work, and a self-hosted agent runs it. See
+  [the self-hosted agent](/hermes/apps/hermes-agent).
+- **A declared LangGraph server** for a stateful, multi-step agent that needs to
+  carry state between steps, behind a self-hosted chat UI. Its host-layout page
+  still marks it as a seed, so check its live state before using it.
+
+<Note>
+**What else is deployed but not load-bearing**
+
+Two visual workflow builders are running as platforms, for prototyping only: no
+authored production workflow is committed to either. A general workflow
+automation role exists in Ansible, but its live deployment and event flows were
+not verified. GitHub Actions remains the selected repository-event path. A
+separate execution host still runs a small multi-agent Python framework as a
+seed script; it is not the primary agent runtime.
+</Note>
+
+## How they fit together
+
+{/*Shape: build-time vs run-time. TB, two subgraphs.*/}
+
+```mermaid
+%%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
+flowchart TB
+  classDef src fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef ai fill:#16293a,stroke:#e06b4a,stroke-width:2px,color:#f4efe6;
+  classDef gate fill:#16293a,stroke:#e06b4a,stroke-width:2.5px,color:#f4efe6;
+  classDef hop fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef host fill:#16293a,stroke:#4fb3a9,stroke-width:2px,color:#f4efe6;
+  classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
+  classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
+  classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
+  subgraph buildtime [Build-time: declared and provisioned]
+  IAC([Infra-as-code<br/>guests · firewall · ACME])
+  end
+  subgraph runtime [Run-time: current event paths]
+  EVT([Scheduled event automation<br/>repo events + sweeps])
+  INTAKE([Agent intake<br/>signed webhooks + job API])
+  AGENT([Self-hosted agent])
+  MODELS([Model providers<br/>fabric router · external APIs])
+  OBS([Observability<br/>OTEL traces])
+  end
+
+  subgraph declared [Declared: runtime status needs readback]
+  LG([LangGraph server<br/>stateful flow candidate])
+  N8N([n8n role<br/>optional workflow tool])
+  end
+
+  IAC -.provisions.-> LG
+
+  EVT --> AGENT
+  INTAKE --> AGENT
+  AGENT --> MODELS
+  AGENT -.-> OBS
+  LG -.-> MODELS
+  LG -.-> OBS
+
+  classDef svc fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
+  classDef core fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
+  classDef obs fill:#102937,stroke:#F4EFE6,stroke-width:1.5px,color:#F4EFE6;
+  classDef build fill:#0B1D2A,stroke:#4FB3A9,stroke-width:1.5px,color:#F4EFE6,stroke-dasharray: 4 3;
+
+  class EVT,INTAKE,AGENT,LG,N8N svc
+  class MODELS core
+  class OBS obs
+  class IAC build
+
+  linkStyle 5,6 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
+```
+
+Build-time infrastructure-as-code declares and provisions the guest, firewall
+rules, and ACME certificate. Run-time is the request path. An event or signed
+webhook arrives, the agent runs, and its model calls and traces flow through the
+shared fabric and observability pipeline.
+
+Every piece is configured to its **own** model provider per its standard
+install: the local OpenAI-compatible endpoint, an external API, or both. It is
+never forced onto a shared backend that belongs to another stack. Each call is
+instrumented, and traces fan out to the
+[LLM observability](/observability/reference/llm-tracing) pipeline.
+
+## Choosing an orchestration path
+
+- Repository pull-request events follow
+  [PR conventions](/cicd/reference/pr-conventions#life-cycle).
+- Scheduled or externally triggered agent work → the agent intake service. Send
+  it a signed webhook or a job, and the self-hosted agent runs it.
+- A durable, stateful, multi-step agent that needs to carry state between
+  steps, behind a UI, with no cloud tracing account → LangGraph after its
+  current host state is verified.
+- A visual workflow builder for prototyping only → either of the two deployed
+  platforms. Neither carries a committed production workflow today, so treat
+  time spent there as throwaway.
+
+## Where to go next
+
+<CardGroup>
+<Card
+  title="Local LLM"
+  icon="microchip"
+  href="/llm/reference/local-inference">
+  The private GPU model serving these tools call.
+</Card>
+<Card
+  title="LLM observability"
+  icon="chart-line"
+  href="/observability/reference/llm-tracing">
+  How every LLM call gets traced, costed, and evaluated.
+</Card>
+<Card
+  title="LXC vs Docker"
+  icon="boxes-stacked"
+  href="/proxmox/decisions/lxc-vs-docker">
+  Why the compose-based tools run as Docker-in-LXC.
+</Card>
+<Card
+  title="ansible-proxmox-ai"
+  icon="screwdriver-wrench"
+  href="/llm/apps/ansible-proxmox-ai">
+  Deploys Dify, LangFlow, and LangGraph. n8n stays in ansible-proxmox-apps as a general app payload.
+</Card>
+</CardGroup>

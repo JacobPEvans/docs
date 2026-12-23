@@ -1,0 +1,146 @@
+---
+title: "Pre-commit architecture"
+description: "One canonical home per artifact. Hook definitions in dryvist/nix-devenv, shared lint configs in JacobPEvans/.github, version pinning via flake.lock."
+page_type: "reference"
+---
+{/* projected from the authoring site; do not edit here */}
+{/*TIER-GUARD: reference page — the canonical-home matrix and the two consumption paths belong together.*/}
+
+One canonical home per artifact. No per-repo duplication of hook definitions or shared lint configs.
+
+Hook definitions and shared lint configs live in their canonical homes and are consumed through the
+Nix or non-Nix path below.
+
+## Canonical homes
+
+| Artifact | Canonical home | How consumers pull it |
+| --- | --- | --- |
+| Hook definitions (Nix path) | [`dryvist/nix-devenv`](https://github.com/dryvist/nix-devenv) `lib/pre-commit-hooks.nix` + `flake-modules/profiles/<name>.nix` | `imports = [ inputs.nix-devenv.flakeModules.<profile> ]` in the consumer's `flake.nix` |
+| Hook definitions (non-Nix path) | [`JacobPEvans/.github`](https://github.com/JacobPEvans/.github) `precommit/templates/<profile>.yaml` | Copy at scaffold; Renovate keeps `rev:` pins fresh ([policy](/cicd/reference/dependency-automation)) |
+| `.markdownlint-cli2.yaml` | `JacobPEvans/.github` at the root | Nix path: the base profile's markdownlint-cli2 hook passes it as `--config` when the repo has no markdownlint config of its own; CI: `_markdown-lint.yml` uses it under the same rule |
+| `.tflint.hcl` | `JacobPEvans/.github` `precommit/configs/` | Nix path: `nix-devenv.lib.fetch-shared-configs` materialises nix-store paths; non-Nix: copy at scaffold |
+| Ansible-specific CI definitions | [`jpe-ansible/.github`](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md) | Collection repos call `jpe-ansible/.github/.github/workflows/_collection-ci.yml@v0`; `STANDARD.md` owns the Ansible standard |
+| `zizmor.yml` workflow-security policy | `JacobPEvans/.github` at the root | Passed as `--config` by the base profile's zizmor hook |
+
+## Profiles
+
+Pick one per consumer repo.
+
+| Profile | Adds on top of base hygiene | Matches |
+| --- | --- | --- |
+| `base` | Generic file hygiene (whitespace, EOL, YAML/JSON/TOML, large files, private keys, merge conflicts), markdownlint-cli2, zizmor, gitleaks (staged changes), treefmt | Most repos |
+| `nix` | Alias for `base`; `deadnix` and `statix` already in base file-glob to `.nix` automatically | `nix-*` repos |
+| `markdown` | Alias for `base`; `markdownlint-cli2` already in base file-globs to `.md` automatically | Markdown-heavy repos |
+| `terraform` | `terraform-format`, `terraform-validate`, `tflint` | `terraform-*`, `tofu-*` |
+| `ansible` | `ansible-lint`, `yamllint` | `ansible-*` |
+| `python` | `ruff`, `ruff-format`, `mypy` | Python repos |
+| `docs` | Base hygiene without treefmt, so prettier never reformats prose | Markdown and MDX sites |
+
+`base`, `nix`, and `markdown` are deliberately identical modules; the name signals intent to the reader.
+
+## Consumer pattern: Nix path
+
+`vN` below stands for the current major tag of `dryvist/nix-devenv`.
+
+```nix
+# flake.nix in any consumer repo
+{
+  inputs = {
+    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
+    flake-parts.url = "github:hercules-ci/flake-parts";
+    nix-devenv = {
+      url = "github:dryvist/nix-devenv?ref=vN";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+  };
+
+  outputs =
+    inputs@{ flake-parts, nix-devenv, ... }:
+    flake-parts.lib.mkFlake { inherit inputs; } {
+      systems = [ "aarch64-darwin" "x86_64-darwin" "x86_64-linux" "aarch64-linux" ];
+      imports = [ nix-devenv.flakeModules.terraform ];
+      perSystem = { system, ... }: {
+        devShells.default = nix-devenv.devShells.${system}.terraform;
+      };
+    };
+}
+```
+
+Scaffold this layout into a new repo via:
+
+```bash
+nix flake init -t "github:dryvist/nix-devenv?ref=vN#with-hooks"
+direnv allow
+pre-commit install
+```
+
+## Consumer pattern: non-Nix path
+
+`vN` below stands for the current major tag of `JacobPEvans/.github`.
+
+```bash
+# Pick the matching profile template
+gh api "repos/JacobPEvans/.github/contents/precommit/templates/terraform.yaml?ref=vN" \
+  -H "Accept: application/vnd.github.raw" > .pre-commit-config.yaml
+
+# Materialise the configs the hooks need
+gh api "repos/JacobPEvans/.github/contents/precommit/configs/tflint.hcl?ref=vN" \
+  -H "Accept: application/vnd.github.raw" > .tflint.hcl
+gh api "repos/JacobPEvans/.github/contents/.markdownlint-cli2.yaml?ref=vN" \
+  -H "Accept: application/vnd.github.raw" > .markdownlint-cli2.yaml
+gh api "repos/JacobPEvans/.github/contents/zizmor.yml?ref=vN" \
+  -H "Accept: application/vnd.github.raw" > zizmor.yml
+
+pre-commit install
+```
+
+## Why one canonical home per artifact
+
+- **Renovate manages dependency updates.** See [Dependency automation](/cicd/reference/dependency-automation)
+  for the shared schedule and flake-lock policy.
+- **New repo onboarding is one line.** `nix flake init -t "github:dryvist/nix-devenv?ref=vN#with-hooks"` plus picking a profile, no copy-paste of 30 lines of YAML.
+
+## What stays per-repo
+
+The architecture explicitly does NOT centralise everything. Hooks with low coverage in the inventory stay opt-in per repo because they have high false-positive rates or dominate the hook cycle:
+
+- `checkov` (terraform security): appears in 3 inventory repos; opt-in via `pre-commit.settings.hooks.checkov.enable = true;`
+- `bandit` (Python security): appears in 1 repo
+- `detect-secrets`: appears in 1 repo
+- AWS / GCP / Azure `tflint` plugins: repo-targeting; canonical `tflint.hcl` enables only the core terraform plugin
+
+## Rules
+
+- Don't add hook definitions to a consumer-repo `.pre-commit-config.yaml`. If the canonical profile
+  doesn't cover something, add it to `nix-devenv`'s base profile or the matching language profile.
+- Don't duplicate generic shared lint config files (`.markdownlint`, `.tflint.hcl`). Pull them via
+  the Nix path (`fetch-shared-configs`) or copy at scaffold from
+  `JacobPEvans/.github` (non-Nix path).
+- Follow `jpe-ansible/.github` `STANDARD.md` for Ansible lint and CI definitions.
+- A clean migration PR adds `flake.nix` + `flake.lock`, modifies `.envrc`, deletes `.pre-commit-config.yaml`, and deletes the duplicated lint config files that the canonical now covers.
+
+For AI agents, these decisions are recorded in the on-demand [`pre-commit-architecture`
+skill](https://github.com/dryvist/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md)
+(claude-code-plugins, `git-workflows` plugin). It loads when an agent edits pre-commit config or
+scaffolds hooks.
+
+## Known limitations
+
+- `cachix/git-hooks.nix`'s built-in `tflint` wrapper drops args beyond `$1`, so the `terraform`
+  profile's `--config <sharedConfigs.tflint>` plumbing doesn't reach tflint. Consumers either keep a
+  synced copy of the canonical `.tflint.hcl` in the repo (tflint's local-config discovery finds it)
+  or override `tflint.args` to `lib.mkForce [ ]`.
+- `terraform-validate` hooks need network access to `tofu init` external modules. `nix flake check`
+  runs hooks in a sandboxed environment without network. Repos with external module references
+  override `terraform-validate.enable = lib.mkForce false` for the flake-check path and run `tofu
+  init -backend=false` plus `tofu validate` in CI.
+
+## References
+
+- [`dryvist/nix-devenv`](https://github.com/dryvist/nix-devenv): Nix-path canonical
+- [`JacobPEvans/.github` `precommit/README.md`](https://github.com/JacobPEvans/.github/blob/main/precommit/README.md): non-Nix-path canonical + architecture rationale
+- [`dryvist/claude-code-plugins` `pre-commit-architecture`
+  skill](https://github.com/dryvist/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md):
+  on-demand rule for AI agents
+- [cachix/git-hooks.nix](https://github.com/cachix/git-hooks.nix): upstream hook framework
+- [flake-parts](https://flake.parts): Nix flake composition framework

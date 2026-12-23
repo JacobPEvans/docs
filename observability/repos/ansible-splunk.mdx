@@ -20,20 +20,20 @@ install onto hosts that `tofu-splunk-aws` provisioned (or onto homelab hardware 
 - Configures **per-index HEC inputs**: one token per index, matching Cribl Stream's per-index outputs
 - Configures **indexes** (`unifi`, `firewall`, `os`, `honeypot`, `dns`, `proxy`, the AI-log indexes, and more) and **storage tiering** (hot/warm/cold)
 - Deploys **per-index silence detectors**: an alert per index that fires when the index stops receiving events within its expected cadence
-- Pins and installs Splunk apps and TAs; see [observability content ownership](/observability/overview#reusable-observability-content)
+- Pins and installs Splunk apps and TAs; see [observability content ownership](/observability/reference/telemetry-overview#reusable-observability-content)
 - Runs idempotently: safe to re-run as a drift-correction tool
 
 ## HEC inputs
 
 Each HEC token scopes to a single index. The family → port → index map lives on the [observability
-overview](/observability/overview#syslog-intake-families).
+overview](/observability/reference/telemetry-overview#syslog-intake-families).
 
 
 ## How it fits
 
 | Upstream | Deploys | Feeds |
 | --- | --- | --- |
-| [Proxmox config](/infrastructure/repos/ansible-proxmox) or [Splunk on AWS](/observability/repos/tofu-splunk-aws) hands over ready hosts | Splunk Enterprise, the AI-observability TA + apps | Cribl Stream forwards events over HEC into this Splunk |
+| [Proxmox config](/proxmox/apps/ansible-proxmox) or [Splunk on AWS](/observability/repos/tofu-splunk-aws) hands over ready hosts | Splunk Enterprise, the AI-observability TA + apps | Cribl Stream forwards events over HEC into this Splunk |
 
 <RepoFit>
 The Ansible configuration tier for Splunk. It configures the install and pins apps owned by their repositories.
@@ -68,13 +68,13 @@ The playbook reads the Splunk license file and any pre-shared HEC tokens as envi
 <Card
   title="Observability overview"
   icon="chart-line"
-  href="/observability/overview">
+  href="/observability/reference/telemetry-overview">
   Where this fits in the OTEL → Cribl → Splunk pipeline.
 </Card>
 <Card
   title="Data pipelines"
   icon="diagram-project"
-  href="/architecture/data-pipelines">
+  href="/observability/reference/data-pipelines">
   The traffic this Splunk install actually receives.
 </Card>
 <Card

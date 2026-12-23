@@ -31,8 +31,8 @@ flowchart LR
 ```
 
 The repository deploys AI services onto the VMs and LXC containers configured by
-[`ansible-proxmox`](/infrastructure/repos/ansible-proxmox) and provisioned by
-[`tofu-proxmox`](/infrastructure/repos/tofu-proxmox).
+[`ansible-proxmox`](/proxmox/apps/ansible-proxmox) and provisioned by
+[`tofu-proxmox`](/proxmox/apps/tofu-proxmox).
 
 ## What it holds
 
@@ -46,11 +46,11 @@ The repository deploys AI services onto the VMs and LXC containers configured by
 
 | Upstream | Downstream |
 | --- | --- |
-| [Proxmox config](/infrastructure/repos/ansible-proxmox) supplies configured hosts | The [self-hosted ChatGPT](/llm/reference/local-inference) fabric and [AI orchestration stack](/ai-development/ai-orchestration-stack) use these service roles |
+| [Proxmox config](/proxmox/apps/ansible-proxmox) supplies configured hosts | The [self-hosted ChatGPT](/llm/reference/local-inference) fabric and [AI orchestration stack](/automation/reference/ai-orchestration-stack) use these service roles |
 
 <RepoFit>
 This is the AI service role repository. General application roles remain in
-[`ansible-proxmox-apps`](/infrastructure/repos/ansible-proxmox-apps).
+[`ansible-proxmox-apps`](/cicd/apps/ansible-proxmox-apps).
 </RepoFit>
 
 ## Release process
@@ -58,7 +58,7 @@ This is the AI service role repository. General application roles remain in
 Changes to the remaining roles use this repository's pull-request checks and
 release workflow. See the
 [Ansible standard](https://github.com/jpe-ansible/.github/blob/main/STANDARD.md)
-and [CI/CD policy](/infrastructure/cicd/policy#releases).
+and [CI/CD policy](/cicd/reference/policy#releases).
 
 ## Related repos
 
@@ -66,13 +66,13 @@ and [CI/CD policy](/infrastructure/cicd/policy#releases).
 <Card
   title="ansible-proxmox"
   icon="screwdriver-wrench"
-  href="/infrastructure/repos/ansible-proxmox">
+  href="/proxmox/apps/ansible-proxmox">
   Host configuration.
 </Card>
 <Card
   title="ansible-proxmox-apps"
   icon="boxes-stacked"
-  href="/infrastructure/repos/ansible-proxmox-apps">
+  href="/cicd/apps/ansible-proxmox-apps">
   General application roles.
 </Card>
 <Card

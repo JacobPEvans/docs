@@ -15,7 +15,7 @@ doesn't drift. That was the reasoning for running `vllm-mlx`.
 <Warning>
 **Historical: vllm-mlx is retired**
 
-`vllm-mlx` was removed from [`nix-ai`](/nix/nix-ai) on 2026-10-02. The active
+`vllm-mlx` was removed from [`nix-ai`](/agents/apps/nix-ai) on 2026-10-02. The active
 Mac backend is oMLX 0.8.5, which serves `Qwen4-35B-A3B`. The comparison below
 records why `vllm-mlx` was chosen and is kept as history. For current serving,
 see [How the Nix stack serves a model](/llm/reference/nix-serving-stack) and the
@@ -26,7 +26,7 @@ shared model roster.
 
 | Backend | What it's for | Notes for this stack |
 | --- | --- | --- |
-| **vllm-mlx** *(retired 2026-10-02; was chosen)* | Production-shaped serving on Apple Silicon | Continuous batching, paged + prefix KV cache, OpenAI tool calling. The most server-shaped MLX runtime: what [`nix-ai`](/nix/nix-ai) packaged and ran until its removal. |
+| **vllm-mlx** *(retired 2026-10-02; was chosen)* | Production-shaped serving on Apple Silicon | Continuous batching, paged + prefix KV cache, OpenAI tool calling. The most server-shaped MLX runtime: what [`nix-ai`](/agents/apps/nix-ai) packaged and ran until its removal. |
 | **mlx-lm server** | The reference implementation | The baseline everyone benchmarks against; single-stream, explicitly not meant for production serving. |
 | **Ollama (MLX backend)** | Easiest setup | Mature tool calling; convenient, but a thinner serving layer than vllm-mlx for batched agentic load. |
 | **LM Studio** | GUI-first local serving | Great for interactive use; less suited to headless, automated serving. |
@@ -171,7 +171,7 @@ equivalent to RAM.
 <Card
   title="AI development pipeline"
   icon="diagram-project"
-  href="/architecture/ai-pipeline">
+  href="/agents/reference/ai-pipeline">
   How local serving is routed alongside the cloud providers.
 </Card>
 <Card
