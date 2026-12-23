@@ -86,7 +86,7 @@ an `overview`. A type sets what the page must contain.
 | `overview` | A directory's landing page; the mental model and a map of its pages. | `<SectionIndex>` or `<Mermaid>` | `**/index.mdx` |
 | `explanation` | How something works and why. |  |  |
 | `how-to` | Steps to reach one goal. | `<Steps>` |  |
-| `runbook` | Steps to change or recover a running system, with a check at each step. | `<Steps>`, `## Verify`, `## Roll back` |  |
+| `runbook` | Existing pages only (rule P16). Put new steps in the repository that owns the system. | `<Steps>`, `## Verify`, `## Roll back` |  |
 | `troubleshooting` | One symptom, its cause, and the fix. | `## Symptoms`, `## Cause`, `## Fix` |  |
 | `reference` | Facts to look up, such as tables, settings, or one host or service. |  |  |
 | `decision` | A decision record (ADR) with its context and consequences. | `**Status:** line`, `## Context`, `## Decision`, `## Consequences`, `## Alternatives considered` | `decisions/*.mdx` |
@@ -111,6 +111,7 @@ an `overview`. A type sets what the page must contain.
 | P12 | Show OS or tool alternatives with \<Tabs>, not repeated headings |  | Guideline | Active | [Claude Code docs (counted 2026-11-04)](https://code.claude.com/docs/llms.txt) |
 | P13 | Frontmatter uses only known keys |  | Hard | Active | [Starlight components](https://starlight.astro.build/components/using-components/) |
 | P14 | Sidebar order is 0 on a landing and 1 on at most one other page; badges say only these words | `Draft`, `Stub` | Hard | Active | [Starlight components](https://starlight.astro.build/components/using-components/) |
+| P16 | No new runbooks; steps to change, run, or recover a system live in the repository that owns it |  | Hard | Active |  |
 
 ### Titles and file names
 
