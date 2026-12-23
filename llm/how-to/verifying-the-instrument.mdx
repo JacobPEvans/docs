@@ -114,7 +114,7 @@ substitution does not produce one bad number; it produces as many as there are
 aliases pointing at the survivor.
 
 On the
-[headline cumulative metric](/tools/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only)
+[headline cumulative metric](/llm/apps/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only)
 the process-verified model runs 10–13 tok/s. The 7x gap holds on either
 metric, because the defect was never about which rate you report.
 
@@ -161,7 +161,7 @@ check. After you add a guard, deliberately reinstate the defect it guards
 against and confirm the build breaks. The classic dud is `test.sh; touch $out`.
 The semicolon creates the output file even when the test fails, so the check
 can never fail. A compatibility check added for the
-[shell-parser bugs](/local-llm/distributed) was mutation-tested this way:
+[shell-parser bugs](/llm/reference/distributed) was mutation-tested this way:
 putting either defect back fails the build.
 
 ## The general shape of the problem
@@ -222,31 +222,31 @@ correct answer.
 <Card
   title="Benchmarking"
   icon="gauge-high"
-  href="/tools/mlx-benchmarks">
+  href="/llm/apps/mlx-benchmarks">
   The envelope and public dataset every published number lands in.
 </Card>
 <Card
   title="Backends & tool calling"
   icon="server"
-  href="/local-llm/backends">
+  href="/llm/reference/mlx-backends">
   The other thing the serving layer can silently drop: a valid tool call.
 </Card>
 <Card
   title="Apple Silicon stack"
   icon="microchip"
-  href="/local-llm/apple-silicon">
+  href="/llm/apps/apple-silicon">
   Concurrency measured per model, including where more load makes it worse.
 </Card>
 <Card
   title="Distributed & multi-Mac"
   icon="network-wired"
-  href="/local-llm/distributed">
+  href="/llm/reference/distributed">
   Silent-success shell bugs, and debt that a retry only deepens.
 </Card>
 <Card
   title="Speculative decoding"
   icon="forward-fast"
-  href="/local-llm/speculative-decoding">
+  href="/llm/reference/speculative-decoding">
   The feature whose speedup a two-run ratio most often misreports.
 </Card>
 </CardGroup>

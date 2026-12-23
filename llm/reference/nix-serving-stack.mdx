@@ -12,7 +12,7 @@ Two Apple Silicon Macs run local models. Neither is an agent. Each exposes an
 OpenAI-compatible API on loopback. The agent layer calls in over HTTP.
 
 
-See [Local LLM](/local-llm/overview) for the strategy; this page is the
+See [Local LLM](/llm/reference/local-inference) for the strategy; this page is the
 mechanism.
 
 ## Two hosts, two roles
@@ -31,7 +31,7 @@ interactive desktop.
 **The role: use the headless host for models that need its larger memory.** It
 provides serial capacity without the laptop's battery and memory constraints.
 The dated model roster, verdicts, and performance numbers live in
-[Mac Studio serving](/local-llm/mac-studio); per-host memory numbers live in
+[Mac Studio serving](/llm/apps/mac-studio); per-host memory numbers live in
 the gated operational reference.
 
 ### Ports
@@ -65,7 +65,7 @@ formation sequence is in Two-Mac MLX cluster operations.
 Each host's standalone ceiling remains declared separately. The values are not
 typed by hand; each host derives its declared ceiling from a memory budget,
 `wiredLimitMb = maxLocalLlmGb × 1024`. The
-[historical memory-ceilings guide](/local-llm/memory-ceilings) covers retired
+[historical memory-ceilings guide](/llm/reference/memory-ceilings) covers retired
 `vllm-mlx` controls; the current `mlx-lm` wrapper appears below.
 The per-host budgets live in the gated operational reference.
 
@@ -175,7 +175,7 @@ tell you which weights answered it. The `model` field is echoed from the request
 `/v1/models` listing enumerates the local cache rather than what is loaded. Read
 the model argument off the listening process before trusting any number taken
 through these ports. See
-[Verifying the instrument](/local-llm/verifying-the-instrument).
+[Verifying the instrument](/llm/how-to/verifying-the-instrument).
 
 ## The memory-safety control plane
 
@@ -242,19 +242,19 @@ The Nix hosts derive their serving from these shared inputs:
 <Card
   title="Mac Studio serving"
   icon="desktop"
-  href="/local-llm/mac-studio">
+  href="/llm/apps/mac-studio">
   The serving host in full: model verdicts, evaluation battery, and headline performance numbers.
 </Card>
 <Card
   title="Historical vllm-mlx memory ceilings"
   icon="microchip"
-  href="/local-llm/memory-ceilings">
+  href="/llm/reference/memory-ceilings">
   Retired vllm-mlx controls; see this page for current mlx-lm guidance.
 </Card>
 <Card
   title="Apple Silicon stack"
   icon="sliders"
-  href="/local-llm/apple-silicon">
+  href="/llm/apps/apple-silicon">
   Every non-secret tuning knob on the `mlx-lm` + `llama-swap` stack, and why each is set the way it is.
 </Card>
 <Card

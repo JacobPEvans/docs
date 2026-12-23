@@ -131,7 +131,7 @@ flowchart LR
   off by 7x (verified 2026-07-26/27). Prove the loaded checkpoint from the
   running process before you publish. Treat any historical row that cannot
   prove it as unverified rather than as a baseline. See
-  [Verifying the instrument](/local-llm/verifying-the-instrument).
+  [Verifying the instrument](/llm/how-to/verifying-the-instrument).
 </Warning>
 
 ## The headline metric is cumulative, not decode-only
@@ -337,7 +337,7 @@ publisher against fixtures.
 
 <Steps>
 <Step title="Bring up the inference stack">
-Use the [local serving stack](/local-llm/nix-serving-stack) for the host's
+Use the [local serving stack](/llm/reference/nix-serving-stack) for the host's
 serving setup. On the MacBook, read the gateway from `LITELLM_LOCAL_BASE_URL`.
 </Step>
 <Step title="Install and authenticate">
@@ -389,7 +389,7 @@ In the dataset viewer, the `default` config shows the recent window and `history
 <Card
   title="Local LLM"
   icon="microchip"
-  href="/local-llm/overview">
+  href="/llm/reference/local-inference">
   The serving stack, tuning, and model strategy these benchmarks measure.
 </Card>
 <Card

@@ -29,7 +29,7 @@ flowchart TB
 Model choice on a 128 GB laptop is a budgeting problem, not a leaderboard. The
 constraint is memory pressure over time, and the lever is sparsity. The rule is
 that nothing changes on a claimed score, only on a
-[measured](/tools/mlx-benchmarks) one.
+[measured](/llm/apps/mlx-benchmarks) one.
 
 ## A shared resident set, many local aliases
 
@@ -86,7 +86,7 @@ It's worth doing, because over-quantizing a draft head costs you draft
 acceptance rather than answer quality. The model keeps answering correctly
 while the speedup silently disappears, which is a hard failure to spot from
 output alone.
-See [Speculative decoding and MTP](/local-llm/speculative-decoding).
+See [Speculative decoding and MTP](/llm/reference/speculative-decoding).
 
 ## Tiers: fast now, big overnight
 
@@ -100,7 +100,7 @@ not a single pick:
   that still leaves cache headroom on 128 GB). Latency-tolerant batch work can
   afford the bigger, stronger model.
 - **Aspirational**: models too large for one 128 GB box. These are the case for
-  [sharding across two Macs](/local-llm/distributed): capacity you can't reach
+  [sharding across two Macs](/llm/reference/distributed): capacity you can't reach
   on a single machine at any usable precision.
 
 ## The router's embedding model
@@ -115,7 +115,7 @@ registry too.
 ## Measure before you change
 
 Every choice on this page resolves to a benchmark question. The
-[`mlx-benchmarks`](/tools/mlx-benchmarks) harness runs the candidate against the
+[`mlx-benchmarks`](/llm/apps/mlx-benchmarks) harness runs the candidate against the
 resident default through the same envelope and publishes a comparable result.
 Quant lane, model tier, even the default itself: they move when the dataset
 says so.
@@ -126,25 +126,25 @@ says so.
 <Card
   title="Apple Silicon stack"
   icon="microchip"
-  href="/local-llm/apple-silicon">
+  href="/llm/apps/apple-silicon">
   The serving stack the resident model runs on.
 </Card>
 <Card
   title="Backends & tool calling"
   icon="server"
-  href="/local-llm/backends">
+  href="/llm/reference/mlx-backends">
   The runtime that loads these quants and parses their tool calls.
 </Card>
 <Card
   title="Benchmarking"
   icon="gauge-high"
-  href="/tools/mlx-benchmarks">
+  href="/llm/apps/mlx-benchmarks">
   The envelope and public dataset every model decision is measured against.
 </Card>
 <Card
   title="Distributed & multi-Mac"
   icon="network-wired"
-  href="/local-llm/distributed">
+  href="/llm/reference/distributed">
   Where the aspirational, doesn't-fit tier actually runs.
 </Card>
 </CardGroup>

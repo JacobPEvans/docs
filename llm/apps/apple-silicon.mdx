@@ -13,14 +13,14 @@ without starving the machine you're actually using.
 The tuning below was written for the `vllm-mlx` worker. That backend was removed
 from [`nix-ai`](/nix/nix-ai) on 2026-10-02, and the active worker is `mlx-lm`.
 Read this page for the design reasoning. For current controls, see
-[How the Nix stack serves a model](/local-llm/nix-serving-stack).
+[How the Nix stack serves a model](/llm/reference/nix-serving-stack).
 </Warning>
 
 The historical workstation stack served its local model through two processes: `llama-swap`, a
 thin model-multiplexing proxy on `localhost:11434`, and one MLX worker
 that does the inference. The worker was `vllm-mlx` when this page's tuning was written.
 That backend was removed on 2026-10-02. The current laptop uses a LiteLLM
-gateway; see [Laptop local serving](/local-llm/nix-serving-stack#laptop-local-serving).
+gateway; see [Laptop local serving](/llm/reference/nix-serving-stack#laptop-local-serving).
 The diagram and procedures below describe the historical stack.
 
 The hard part on a laptop isn't raw speed. It's **coexistence**. A large model
@@ -73,7 +73,7 @@ portable to a smaller machine without re-measuring.
 | Knob | Setting | Why |
 | --- | --- | --- |
 | KV-cache reservation | small, fixed (single-digit GB) | The single most dangerous knob. Over-reserving cache (tens of GB per worker) drove this host into double-digit-GB swap and ~1 tok/s decode. Reserve for the realistic batch, not the theoretical max. |
-| GPU memory utilization | ~0.5 | A per-worker Metal ceiling. Leaves headroom for the compositor and the desktop's own GPU work instead of claiming the whole device. It is a cap, not a reservation, and it is coupled to the OS wired-memory ceiling. See [Memory ceilings on Apple Silicon](/local-llm/memory-ceilings) before changing either. |
+| GPU memory utilization | ~0.5 | A per-worker Metal ceiling. Leaves headroom for the compositor and the desktop's own GPU work instead of claiming the whole device. It is a cap, not a reservation, and it is coupled to the OS wired-memory ceiling. See [Memory ceilings on Apple Silicon](/llm/reference/memory-ceilings) before changing either. |
 | Paged KV cache | on | Pages the cache like vLLM's paged attention. Prerequisite for prefix sharing. |
 | Prefix cache | on | Reuses already-prefilled conversation prefixes across turns. The biggest single win for multi-turn and agentic tool loops: no re-prefill of unchanged context. |
 | Continuous batching | on | Folds parallel sequences into one GPU forward pass. |
@@ -82,12 +82,12 @@ portable to a smaller machine without re-measuring.
 | Generation cap | bounded | A default ceiling on output tokens so a runaway or oversized request can't dominate the queue for minutes. |
 | `ProcessType` | `Interactive` | **Not** `Background`. Background QoS clamps Metal throughput by roughly an order of magnitude. The worker runs, just many times slower. This one line is the difference between "usable" and "why is it so slow." |
 | Frequency / presence penalty | small, non-zero | Greedy decoding on long inputs can fall into token-repetition loops; a light penalty breaks the cycle without hurting quality. |
-| Tool-call parser | matches the resident model's tool-call format; this stack's Qwen-family models use the `hermes` parser, which reads their `<tool_call>` XML | A mismatched parser makes tool calls silently break. See [Backends & tool calling](/local-llm/backends). |
+| Tool-call parser | matches the resident model's tool-call format; this stack's Qwen-family models use the `hermes` parser, which reads their `<tool_call>` XML | A mismatched parser makes tool calls silently break. See [Backends & tool calling](/llm/reference/mlx-backends). |
 
 <Note>
   The **resident model id is not a tuning knob**. It lives in the AI-stack
   registry, not in these flags. Picking and quantizing that model is its own
-  topic: [Models & quantization](/local-llm/models-and-quantization).
+  topic: [Models & quantization](/llm/reference/models-and-quantization).
 </Note>
 
 ## Concurrency is measured, not assumed
@@ -197,13 +197,13 @@ fix when a worker has been evicted under pressure.
 <Card
   title="Models & quantization"
   icon="layer-group"
-  href="/local-llm/models-and-quantization">
+  href="/llm/reference/models-and-quantization">
   What model is resident, at what precision, and why.
 </Card>
 <Card
   title="Backends & tool calling"
   icon="server"
-  href="/local-llm/backends">
+  href="/llm/reference/mlx-backends">
   Why the stack chose `vllm-mlx` (retired 2026-10-02), and the tool-calling reliability problem.
 </Card>
 <Card

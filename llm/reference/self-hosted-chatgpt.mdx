@@ -16,7 +16,7 @@ and fan requests out by tier:
 - **Large tier**: the biggest models run on an Apple-Silicon machine behind an
   authenticated TLS gate; the router holds the bearer token, consumers never
   see it. Which models are actually resident changes as the roster is
-  re-evaluated. See [What is actually loaded](/local-llm/mac-studio#what-is-actually-loaded)
+  re-evaluated. See [What is actually loaded](/llm/apps/mac-studio#what-is-actually-loaded)
   for the dated roster; this docs pass did not verify live weights. Its role is
   memory capacity for serial service of models that only fit in 128 GB, not a
   claim that it is the fastest backend.
@@ -27,9 +27,9 @@ and fan requests out by tier:
   omits it while its CPU backend group is absent. See the router role map
   for current assignments.
 - **Hosted models** follow the caller's routing policy. See
-  [Model routing](/ai-development/model-routing).
+  [Model routing](/llm/reference/model-routing).
 
-Router order follows [Model routing](/ai-development/model-routing). The
+Router order follows [Model routing](/llm/reference/model-routing). The
 LiteLLM price map documents rate resolution.
 
 In one-user testing, the discrete GPU ran the same 27 B parameter model about
@@ -108,7 +108,7 @@ Technitium and carries the wildcard certificate, so it is HTTPS end to end.
 
 <Note>
   **This is not the same "local AI" as the
-  [Apple Silicon stack](/local-llm/apple-silicon)**. That one is the MLX
+  [Apple Silicon stack](/llm/apps/apple-silicon)**. That one is the MLX
   shared local router on *this MacBook*, which serves the resident set for
   local-first work. This page is the **shared fabric**: always on, LAN-wide,
   and the MacBook falls back to it through the same router endpoint.
@@ -164,7 +164,7 @@ fallbacks and the heavy backend's authentication for you.
 <Card
   title="ansible-proxmox-ai"
   icon="screwdriver-wrench"
-  href="/infrastructure/repos/ansible-proxmox-ai">
+  href="/llm/apps/ansible-proxmox-ai">
   Installs llama.cpp + llama-swap, the LiteLLM routers, and Open WebUI.
 </Card>
 <Card
