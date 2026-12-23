@@ -50,8 +50,8 @@ Best-effort CI polling at 30-second intervals up to 5 minutes. Records the final
 </Step>
 <Step title="Submit">
 Opens a **ready pull request**. Merge handling follows
-[PR conventions](/conventions/pr-conventions), and agents never add the
-`human:review` hold. If the issue is too complex, it comments on the issue
+[PR conventions](/conventions/pr-conventions), and routines do not add the
+`human:review` label. If the issue is too complex, it comments on the issue
 explaining what was tried and gives up cleanly.
 </Step>
 </Steps>
@@ -95,7 +95,7 @@ When Anthropic fixes the OAuth token to carry org UUID, the workflow can be rest
 | Won't | Why |
 | --- | --- |
 | Merge pull requests directly | The merge queue or native auto-merge handles them under [PR conventions](/conventions/pr-conventions) |
-| Add `human:review` | Agents never add the only hold label; see [PR conventions](/conventions/pr-conventions) |
+| Add `human:review` | Routine pull requests need no second reader; see [PR conventions](/conventions/pr-conventions) |
 | Cross org boundaries | Owner derived from current config only |
 | Touch archived or fork repos | `gh search` filters them out |
 | Run during incidents | No event-driven escape hatch: wait for next cron tick |
