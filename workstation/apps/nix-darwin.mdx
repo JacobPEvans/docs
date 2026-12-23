@@ -8,7 +8,7 @@ import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
 The macOS system layer. Everything below it is just `inputs`.
 
-<RepoMeta language="Nix" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/nix-darwin" />
+<RepoMeta language="Nix" status="active" lastActive="this week" repoUrl="https://github.com/jpe-nix/nix-darwin" />
 
 `nix-darwin` is the top-level system layer for Macs. Run
 `darwin-rebuild switch` to apply its declared configuration.
@@ -34,8 +34,8 @@ The orchestrator. If a tool needs to be on every shell session by default, it be
 ## Dock apps and their providers
 
 Every Dock entry names the provider that installs it, and a build-time assertion on every host checks the pair. The Dock list in
-[`persistent-apps.nix`](https://github.com/dryvist/nix-darwin/blob/develop/modules/darwin/dock/persistent-apps.nix) is derived from those entries.
-The contract lives in [`lib/dock-apps.nix`](https://github.com/dryvist/nix-darwin/blob/develop/lib/dock-apps.nix).
+[`persistent-apps.nix`](https://github.com/jpe-nix/nix-darwin/blob/develop/modules/darwin/dock/persistent-apps.nix) is derived from those entries.
+The contract lives in [`lib/dock-apps.nix`](https://github.com/jpe-nix/nix-darwin/blob/develop/lib/dock-apps.nix).
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -81,7 +81,7 @@ To add or move an app, change the provider declaration and the Dock entry togeth
 Use the Determinate Nix installer for flakes-enabled macOS. The README links the exact command.
 </Step>
 <Step title="Clone and run the bootstrap">
-`git clone https://github.com/dryvist/nix-darwin && cd nix-darwin && darwin-rebuild switch --flake .#$(hostname -s)`
+`git clone https://github.com/jpe-nix/nix-darwin && cd nix-darwin && darwin-rebuild switch --flake .#$(hostname -s)`
 </Step>
 <Step title="Iterate">
 Edit `flake.nix` or any module under `modules/`. Re-run
@@ -89,7 +89,7 @@ Edit `flake.nix` or any module under `modules/`. Re-run
 post-activation check compares Home Manager's `current-home` link with its
 activation package in the new system. A mismatch fails the switch before
 `/run/current-system` advances. See the
-[assertion](https://github.com/dryvist/nix-darwin/blob/main/modules/darwin/hm-activation-assert.nix).
+[assertion](https://github.com/jpe-nix/nix-darwin/blob/main/modules/darwin/hm-activation-assert.nix).
 </Step>
 </Steps>
 
@@ -111,7 +111,7 @@ activation package in the new system. A mismatch fails the switch before
 <Card
   title="Source on GitHub"
   icon="github"
-  href="https://github.com/dryvist/nix-darwin">
+  href="https://github.com/jpe-nix/nix-darwin">
   Modules, host configs, full README.
 </Card>
 </CardGroup>
