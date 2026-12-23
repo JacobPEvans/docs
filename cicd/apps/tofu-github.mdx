@@ -19,7 +19,7 @@ config across repos. Org rulesets define this once and apply it to repositories 
 - **Push protection.** A hard ceiling on file size and a banned-extension list, enforced at the git layer (no workflow run) on every repo and ref.
 - **Branch protection.** The org [branch rules](https://github.com/JacobPEvans/tofu-github/blob/main/rulesets-branch-protection.tf)
   and [git-flow rules](https://github.com/JacobPEvans/tofu-github/blob/main/rulesets-gitflow.tf) keep required
-  signatures, branch-name patterns, Conventional Commits rules, and no bypass. They do not require review
+  signatures, branch-name patterns, Conventional Commits rules, and no bypass. Where `trunk_based_config.enabled` is true, they require review
   threads to be resolved.
 - **Docs publication.** The separate [docs-publisher ruleset](https://github.com/JacobPEvans/tofu-github/blob/main/docs-publisher.tf)
   guards the public docs repo; see [Generated projection](/about/docs/generated-projection) for the
@@ -29,11 +29,12 @@ config across repos. Org rulesets define this once and apply it to repositories 
   fork is exempt from them. Its default branch still requires a PR, allows merge commits only, and
   blocks deletion and force-push.
 - **Review gate.** The ruleset accepts the AI Merge Gate check only from the reviewer App. No person reviews before merge.
-- **Markdown lint.** Requires the shared markdownlint workflow from `JacobPEvans/.github@v1` to pass on every ref of every repo, with new repos exempted until their default branch exists.
+- **Markdown lint.** Requires the shared markdownlint workflow from `JacobPEvans/.github@v1` to pass on every
+  ref of every repo. New repos are exempted until their default branch exists.
 - **Code scanning.** An org ruleset requires CodeQL results on the default branch and `main`
   of every public, unarchived, non-fork repository in the org. The same set gets its CodeQL
-  default setup from this repo. A repository that changes from private to public gets secret scanning,
-  push protection and CodeQL default setup on the apply after the one that changes its visibility. GitHub
+  default setup from this repo. A repository that changes from private to public gets secret scanning, push protection, and CodeQL
+  default setup on the apply after the one that changes its visibility. GitHub
   refuses those features on a private repository while the account's metered-usage lock is on.
 - **Default branch.** A git-flow repository gets `develop` as its default branch. When the branch is already
   the default, a data-driven import block adopts it into state and OpenTofu makes no call.
