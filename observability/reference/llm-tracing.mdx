@@ -12,20 +12,20 @@ its sibling for the AI component tier. Every component, including `dify`,
 OpenTelemetry for every LLM call. So does the proxy and router tier that
 those components call through. Cribl Edge collects on the endpoint, Cribl Stream
 tags and fans out, and the spans land in Langfuse and [Arize Phoenix](/observability/apps/phoenix).
-There are zero direct-to-backend paths. Splunk gets the same estate's other telemetry, but not
-traces because they don't fit its event model; see the [fan-out default](/observability/reference/data-pipelines#fan-out-every-source-to-every-destination).
+There are zero direct-to-backend paths. Splunk gets the spans too, in the
+index `otel_traces`; see the [fan-out default](/observability/reference/data-pipelines#fan-out-every-source-to-every-destination).
 
 These Cribl routing changes are **MERGED in git; NOT DEPLOYED**. Alert delivery
 through Stream is in
 [ansible-proxmox-apps PR #2417](https://github.com/dryvist/ansible-proxmox-apps/pull/2417)
-and [nix-darwin PR #2740](https://github.com/dryvist/nix-darwin/pull/2740). The
+and [nix-darwin PR #2740](https://github.com/jpe-nix/nix-darwin/pull/2740). The
 catalog is in [ansible-proxmox-ai PR #1077](https://github.com/dryvist/ansible-proxmox-ai/pull/1077)
-and [nix-darwin PR #2737](https://github.com/dryvist/nix-darwin/pull/2737). Stream
+and [nix-darwin PR #2737](https://github.com/jpe-nix/nix-darwin/pull/2737). Stream
 S2S span fan-out is in
 [ansible-proxmox-apps PR #2426](https://github.com/dryvist/ansible-proxmox-apps/pull/2426)
 (commit `728dc754`). The S2S pack sends spans to Langfuse and Phoenix. It drops
-marked spans before the Splunk leg. Acceptance is pending the Stream converge.
-Observe 15 minutes with zero new span events in Splunk and a known trace in the
+marked spans on the general Splunk leg; the trace leg `otel_traces_to_splunk`
+carries them to the index `otel_traces`. Acceptance is a known trace in the
 trace backend.
 
 ## Emitting traces: OpenLLMetry and OTEL GenAI
@@ -67,20 +67,22 @@ flowchart LR
   Stream([Cribl Stream<br/>S2S routes])
   LF([Langfuse<br/>trace · cost])
   PX([Phoenix<br/>evals · experiments])
+  SP([Splunk<br/>otel_traces])
 
   Apps -->|OTLP per type| Cribl
   Cribl -->|S2S| Stream
   Stream -->|traces| LF
   Stream -->|traces| PX
+  Stream -->|traces| SP
 
   class Apps ai
   class Cribl,Stream hop
-  class LF,PX sink
+  class LF,PX,SP sink
 
   click PX "/observability/phoenix" "Arize Phoenix: evals and experiments"
 
   linkStyle 0 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
-  linkStyle 1,2,3 stroke:#4FB3A9,stroke-width:2px;
+  linkStyle 1,2,3,4 stroke:#4FB3A9,stroke-width:2px;
 ```
 
 - **Langfuse** gets the traces. It is the LLM-native view: trace waterfalls per
@@ -89,13 +91,13 @@ flowchart LR
 - **Phoenix** gets the same traces on its own pipeline leg. It is where a trace
   becomes a test case: datasets, experiments, LLM-as-judge evals, and a
   playground that replays a captured call. See [Arize Phoenix](/observability/apps/phoenix).
-- **Marked spans are dropped before the Splunk leg.** The Stream S2S pack
-  filters them before forwarding. Splunk still gets this estate's other
-  telemetry (metrics, logs) over its own legs.
+- **Splunk** gets the spans in the index `otel_traces`, through the pipeline
+  `otel_traces_to_splunk`. The general Splunk leg drops marked spans, so they
+  do not arrive twice.
 
 Apps never talk to a trace store directly, and they never reach across into the
 monitoring tier. They emit to the collector, and the collector decides where it
-goes. One intake point, two trace sinks, no second collector to run.
+goes. One intake point, three trace sinks, no second collector to run.
 
 ## Reaching the pipeline: subdomains, TLS, and who gets gated
 
@@ -104,23 +106,23 @@ for telemetry.
 
 **Every service answers on its own subdomain over TLS.** A caller uses
 `https://<app>.<subdomain>/` and nothing else. No caller targets a raw port,
-whether human, agent, or collector. The port a service listens on is an
+whether operator, agent, or collector. The port a service listens on is an
 implementation detail of the host it runs on. A config that hardcodes the port
 breaks the moment the service moves. Naming the subdomain instead means a move
 costs a DNS record, not an edit in every producer.
 
-**Single sign-on (SSO) gates humans, never ingestion.** The forward-auth layer sits in
-front of the human-facing routes: dashboards, trace browsers, administrator consoles.
+**Single sign-on (SSO) gates operators, never ingestion.** The forward-auth layer sits in
+front of the operator-facing routes: dashboards, trace browsers, administrator consoles.
 Machine telemetry must not sit behind an interactive login. A collector cannot
 complete a browser redirect, and a pipeline that stalls on a login page drops
 data silently rather than failing loudly.
 
 You can tell the two apart by what an unauthenticated request gets back. Call an
 ingestion path with no credentials and the answer is the receiving service's own
-`401`. The service saw the request and rejected the credential. Call a
-human-facing path the same way and the answer is a redirect to the login flow.
+`401`. The service saw the request and rejected the credential. Call an
+operator-facing path the same way and the answer is a redirect to the login flow.
 The request never reached the service at all. A `401` from the app is
-the signal that ingestion is correctly excluded from the human gate.
+the signal that ingestion is correctly excluded from the operator gate.
 
 ## What the traces do not cover
 

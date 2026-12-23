@@ -21,9 +21,10 @@ The line between Nix and runtime state is deliberate:
 - **Nix owns** the `opencode.json` plugin entry
   (`programs.opencode.extraSettings.plugin` in nix-ai's root module) and the
   `omo-senpi` bunx wrapper (`modules/ai-tools.nix`, version pinned in
-  `lib/versions.nix`). The pin carries no Renovate annotation: every `omo-ai`
-  release is a prerelease and the `latest` dist-tag points at a placeholder,
-  so bump manually against `npm view omo-ai@beta version`.
+  `lib/versions.nix`). The pin carries a Renovate annotation (`# renovate: datasource=npm
+  depName=omo-ai`), so Renovate proposes updates. Every `omo-ai` release is
+  a prerelease and the `latest` dist-tag points at a placeholder, so verify
+  against `npm view omo-ai@beta version`.
 - **Runtime state owns** everything else: `~/.omo/omo.jsonc` (agent→model
   mappings), provider auth (`~/.local/share/opencode/auth.json`,
   `~/.codex/auth.json`), the Light edition's plugin cache and hook trust
@@ -50,7 +51,7 @@ verified by switching after install and grepping the merged file.
 
 ## Upgrading
 
-1. Bump `omoSenpi` in nix-ai's `lib/versions.nix` (manual, beta channel).
+1. Bump `omoSenpi` in nix-ai's `lib/versions.nix` (Renovate-proposed, beta channel).
 2. Rerun both installers:
 
    ```bash
@@ -85,7 +86,7 @@ through `programs.codex.approvalPolicy` and
 `programs.codex.approvalsReviewer`.
 
 The option schema lives in
-[nix-codex's approval module](https://github.com/dryvist/nix-codex/blob/main/modules/approvals.nix).
+[nix-codex's approval module](https://github.com/jpe-nix/nix-codex/blob/main/modules/approvals.nix).
 The consumer defaults and TOML renderer live in
 [nix-ai](https://github.com/jpe-nix/nix-ai/blob/main/docs/architecture/config-lifecycle.md).
 Nix uses defaults that yield to explicit operator settings.

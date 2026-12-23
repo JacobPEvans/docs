@@ -93,7 +93,7 @@ Port numbers are pipeline constants defined once in the infrastructure repo and 
 Two family notes:
 
 - **Managed Linux guests.** Supported guests forward OS logs through the
-  `linux` family. The [syslog forwarder role](https://github.com/dryvist/ansible-proxmox-apps/blob/main/roles/syslog_forwarder/README.md)
+  `linux` family. The [syslog forwarder role](https://github.com/jpe-ansible/ansible-collection-observability/blob/develop/roles/syslog_forwarder/README.md)
   owns the source group and destination mapping.
 - **Hypervisor firewall drops** ride the `linux` family: the node firewall
   logs every default-policy DROP to a file (never the journal), so each node's

@@ -35,7 +35,7 @@ No source gets its own one-off destination:
 | --- | --- |
 | Metrics | the metrics store **and** the Splunk metrics index |
 | Events / logs | Splunk, plus any other event store that applies |
-| Traces | Langfuse and [Phoenix](/observability/apps/phoenix) (merged, not yet deployed); Cribl excludes traces from its Splunk route |
+| Traces | Langfuse and [Phoenix](/observability/apps/phoenix) (merged, not yet deployed); Splunk index `otel_traces` through its own Stream pipeline |
 
 Each single-destination route needs a reason in its pull request. Data duplication lets teams compare
 the same signal across systems. Do not remove a feed because another sink carries the same data.

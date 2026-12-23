@@ -59,8 +59,8 @@ flowchart LR
 
 
 Every Edge feeds a Stream. In the homelab AI path, supported logs and metrics
-go to Splunk while traces are routed to Langfuse and Phoenix.
-The trace routes are **merged in git; NOT DEPLOYED** yet, so see [LLM observability](/observability/reference/llm-tracing) for status.
+go to Splunk while traces are routed to Langfuse, Phoenix and Splunk.
+The Langfuse and Phoenix routes are **merged in git; NOT DEPLOYED** yet, so see [LLM observability](/observability/reference/llm-tracing) for status.
 The AWS tier is one routing-rule flip away. Detail per collector below.
 
 ## The collectors
@@ -81,8 +81,8 @@ The AWS tier is one routing-rule flip away. Detail per collector below.
 ## Splunk egress paths
 
 Standard Edge events go to Stream for routing to Splunk. Homelab AI traces take
-separate Cribl routes to Langfuse and Phoenix (merged, not yet deployed); Splunk
-receives no traces.
+separate Cribl routes to Langfuse and Phoenix (merged, not yet deployed), and
+one to the Splunk index `otel_traces`.
 On OrbStack, network policies lock Edge egress to Stream on the HEC port only.
 For other homelab Edge events, the single Stream tier remains the Splunk egress;
 firewall rules reinforce that path.

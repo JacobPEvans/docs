@@ -8,7 +8,7 @@ import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
 One envelope schema, every upstream eval tool, one public HF dataset.
 
-<RepoMeta language="Python" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/mlx-benchmarks" />
+<RepoMeta language="Python" status="active" lastActive="this week" repoUrl="https://github.com/JacobPEvans-ai/mlx-benchmarks" />
 
 `mlx-benchmarks` is the result-envelope contract and publisher for benchmarking locally hosted
 LLMs across MLX and other serving backends. It is the thin glue between upstream evaluation tools
@@ -21,18 +21,18 @@ such as power draw, temperature, utilization, clocks, and fan speed, internal.
 Give intelligence and speed equal weight in comparisons; prefer suites with
 headroom and repeat short suites.
 
-The [releases page](https://github.com/dryvist/mlx-benchmarks/releases) shows the current version.
+The [releases page](https://github.com/JacobPEvans-ai/mlx-benchmarks/releases) shows the current version.
 Rows use canonical machine labels. Normalization projects accelerator model and
 memory from retained `hardware` metadata into `campaign_hardware_accelerator_model`
 and `campaign_hardware_accelerator_memory_gb`. It validates machine labels
-([#488](https://github.com/dryvist/mlx-benchmarks/pull/488)). Recent-data
+([#488](https://github.com/JacobPEvans-ai/mlx-benchmarks/pull/488)). Recent-data
 generation refreshes hardware projections from canonical shards
-([#490](https://github.com/dryvist/mlx-benchmarks/pull/490)). Nullable
+([#490](https://github.com/JacobPEvans-ai/mlx-benchmarks/pull/490)). Nullable
 `campaign_hardware_interconnect` and `campaign_hardware_world_size` columns
 record cluster dimensions. MoE rows include `moe_cpu_offload` and
 `moe_cpu_layers`. Concurrent throughput rows record per-run concurrency. See the
-[schema guide](https://github.com/dryvist/mlx-benchmarks/blob/main/docs/schema.md)
-and [campaign dimensions](https://github.com/dryvist/mlx-benchmarks/blob/main/docs/campaign-dimensions.md).
+[schema guide](https://github.com/JacobPEvans-ai/mlx-benchmarks/blob/main/docs/schema.md)
+and [campaign dimensions](https://github.com/JacobPEvans-ai/mlx-benchmarks/blob/main/docs/campaign-dimensions.md).
 
 ## Qwen4 results (2026-12-05)
 
@@ -76,7 +76,7 @@ within 5 seconds. Interactions stay responsive after the TTL. The 2026-10-18
 live sample measured a cold page-to-data load of about 3.1 seconds. A mode
 switch took about 0.3 seconds. Suite switches took 0.3–0.4 seconds. The full endpoint
 measurements, data checks, and repeatable commands live in the
-[viewer README](https://github.com/JacobPEvans/mlx-benchmarks/blob/main/space/README.md#performance-and-remeasurement).
+[viewer README](https://github.com/JacobPEvans-ai/mlx-benchmarks/blob/main/space/README.md#performance-and-remeasurement).
 The current-code Space wake or restart and a full-history load through the
 `datasets` library remain unmeasured.
 
@@ -341,7 +341,7 @@ Use the [local serving stack](/llm/reference/nix-serving-stack) for the host's
 serving setup. On the MacBook, read the gateway from `LITELLM_LOCAL_BASE_URL`.
 </Step>
 <Step title="Install and authenticate">
-`git clone https://github.com/dryvist/mlx-benchmarks && cd mlx-benchmarks && uv sync`. The benchmarks read `HF_TOKEN`, which needs write scope on the dataset namespace.
+`git clone https://github.com/JacobPEvans-ai/mlx-benchmarks && cd mlx-benchmarks && uv sync`. The benchmarks read `HF_TOKEN`, which needs write scope on the dataset namespace.
 </Step>
 <Step title="Run a smoke benchmark">
 Point `lm-eval` at the local endpoint:
@@ -395,7 +395,7 @@ In the dataset viewer, the `default` config shows the recent window and `history
 <Card
   title="Source on GitHub"
   icon="github"
-  href="https://github.com/dryvist/mlx-benchmarks">
+  href="https://github.com/JacobPEvans-ai/mlx-benchmarks">
   Schema, publisher, converters, full README, `docs/architecture.md`.
 </Card>
 </CardGroup>

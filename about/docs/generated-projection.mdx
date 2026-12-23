@@ -4,7 +4,7 @@ description: "Generated output, not a knowledge base. The publisher opens each p
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
-Nothing is authored here. The projection produces a pull request for each page; first publication waits for a person, and updates to public pages use the usual lanes.
+Nothing is authored here. The projection produces a pull request for each page. First publication waits for the operator. Updates to public pages use the usual lanes.
 
 This repository is a publication target. The documentation it renders is
 written and reviewed somewhere else, in a private source that holds both the
@@ -33,11 +33,11 @@ restricted to that identity.
 
 ## How a generated pull request merges
 
-A person approves the first publication of a page on the public docs site. The
-generated pull request that adds a new page waits for a person. Updates to a
-page that is already public merge without a person, through the same lanes as
-any pull request. Agents write only to the private source; the projection alone
-produces the public pull request.
+The operator approves the first publication of a page on the public docs site.
+The generated pull request that adds a new page waits for the operator.
+Updates to a page that is already public merge without the operator, through
+the same lanes as any pull request. Agents write only to the private source.
+The projection alone produces the public pull request.
 
 The control plane contains workflows, this policy, and repository settings. The publisher projects page content, not control-plane files.
 

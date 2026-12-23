@@ -7,16 +7,16 @@ page_type: "explanation"
 Same spans, second viewer. Langfuse shows what a call cost; Phoenix lets you score it, replay it, and run experiments against it.
 
 [LLM observability](/observability/reference/llm-tracing) sends every LLM trace through
-Cribl Stream, which routes traces to Langfuse and Phoenix. The direct OTLP
-source has no Splunk trace leg. The S2S source drops marked spans on its HEC
-branch before forwarding other events. Its filter matches
+Cribl Stream, which routes traces to Langfuse, Phoenix and Splunk. Splunk gets
+the spans through `otel_traces_to_splunk`. The S2S source drops marked spans on
+its general HEC branch, so that branch does not send them twice. Its filter matches
 `sourcetype=otel:span` or `__otlp.type=traces`; confirm pack routes preserve
 those markers. Pack-internal `default` routes can bypass the shared Edge
 route, so verify the installed destination before treating that path as live.
 Logs and supported metrics use separate routes.
 
-The [Stream input](https://github.com/dryvist/ansible-proxmox-apps/blob/develop/roles/cribl_stream/templates/inputs.yml.j2)
-defines both trace paths. The [HEC filter](https://github.com/dryvist/ansible-proxmox-apps/blob/develop/roles/cribl_stream/templates/pipelines/force_splunk_meta/conf.yml.j2)
+The [Stream input](https://github.com/jpe-ansible/ansible-collection-observability/blob/develop/roles/cribl_stream/templates/inputs.yml.j2)
+defines both trace paths. The [HEC filter](https://github.com/jpe-ansible/ansible-collection-observability/blob/develop/roles/cribl_stream/templates/pipelines/force_splunk_meta/conf.yml.j2)
 drops marked spans before metadata enrichment.
 
 ## Why a second trace viewer
@@ -121,7 +121,7 @@ Splunk output differs. It blocks on backpressure instead of dropping.
 Phoenix follows the [two rules](/observability/reference/llm-tracing#reaching-the-pipeline-subdomains-tls-and-who-gets-gated)
 every service in this stack follows.
 
-- **Humans** open `https://phoenix.<subdomain>/` and sign in through Authelia.
+- **Operator** opens `https://phoenix.<subdomain>/` and signs in through Authelia.
   Phoenix auto-creates a user on first SSO login, because Authelia already
   decides who may reach the app.
 - **Cribl** POSTs to `/v1/traces` on the same host with a bearer API key minted

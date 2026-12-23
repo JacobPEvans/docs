@@ -56,7 +56,7 @@ They're attached to the repo's default branch baseline, not to the PR's check
 run set.
 
 A canonical query for the PR-readiness gate (from
-[`gh-cli-patterns`](https://github.com/dryvist/claude-code-plugins/blob/main/github-workflows/skills/gh-cli-patterns/SKILL.md))
+[`gh-cli-patterns`](https://github.com/JacobPEvans-ai/claude-code-plugins/blob/main/github-workflows/skills/gh-cli-patterns/SKILL.md))
 reads `statusCheckRollup` for CI, then does a **separate** REST call for CodeQL. Both must be clean
 for a PR to be considered ready.
 
@@ -67,8 +67,8 @@ CodeQL runs are slower than most CI checks, often 2–5 minutes after a push.
 ## What `/resolve-codeql` does not do
 
 - **Won't dismiss real alerts as false positive.** Dismissals require justification and are reserved for genuine FPs.
-- **Won't turn off a CodeQL query.** Adjusting the CodeQL config is a deliberate human change.
-- **Won't loop indefinitely.** Capped at 3 fix attempts per PR per invocation. Beyond that, it surfaces the unfixed alerts for a human.
+- **Won't turn off a CodeQL query.** Adjusting the CodeQL config is a deliberate operator change.
+- **Won't loop indefinitely.** Capped at 3 fix attempts per PR per invocation. Beyond that, it surfaces the unfixed alerts for the operator.
 
 ## Where to go next
 
@@ -88,7 +88,7 @@ CodeQL runs are slower than most CI checks, often 2–5 minutes after a push.
 <Card
   title="Source: codeql-resolver"
   icon="github"
-  href="https://github.com/dryvist/claude-code-plugins/tree/main/codeql-resolver">
+  href="https://github.com/JacobPEvans-ai/claude-code-plugins/tree/main/codeql-resolver">
   The full plugin source.
 </Card>
 <Card

@@ -35,7 +35,7 @@ the first one that applies.
 1. **Is it reproducible byte-for-byte from infrastructure-as-code, or
    re-downloadable from a public source?** → **P3.** The source of truth
    lives elsewhere; regenerating it is the recovery path.
-2. **Does anything outside the codebase, such as a human, an external API,
+2. **Does anything outside the codebase, such as the operator, an external API,
    or a sensor, write to it such that the last hour cannot be recreated?** →
    **P0.** This is state nothing else remembers.
 3. **Otherwise** → **P1.**

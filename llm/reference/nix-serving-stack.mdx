@@ -218,7 +218,7 @@ For Cribl Edge observability, see
 `model-roles.json` in `homelab-contracts` maps each role to a model, an egress
 class, and a host class. Hosts and the router both read it; see
 Fast-subagent tier for the roles and chains.
-The shared [`model-catalog.json`](https://github.com/dryvist/homelab-contracts/blob/main/ansible/roles/llm_model_catalog/files/model-catalog.json)
+The shared [`model-catalog.json`](https://github.com/jpe-ansible/homelab-contracts/blob/main/ansible/roles/llm_model_catalog/files/model-catalog.json)
 owns per-model limits and backend profiles. A model's router limits can differ
 from its MLX serving profile while remaining in the same catalog entry.
 [`nix-ai` reads the locked catalog](https://github.com/jpe-nix/nix-ai/blob/main/modules/mlx/model-catalog.nix)

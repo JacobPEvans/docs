@@ -1,6 +1,6 @@
 ---
 title: "Pre-commit architecture"
-description: "One canonical home per artifact. Hook definitions in dryvist/nix-devenv, shared lint configs in JacobPEvans/.github, version pinning via flake.lock."
+description: "One canonical home per artifact. Hook definitions in jpe-nix/nix-devenv, shared lint configs in JacobPEvans/.github, version pinning via flake.lock."
 page_type: "reference"
 ---
 {/* projected from the authoring site; do not edit here */}
@@ -15,7 +15,7 @@ Nix or non-Nix path below.
 
 | Artifact | Canonical home | How consumers pull it |
 | --- | --- | --- |
-| Hook definitions (Nix path) | [`dryvist/nix-devenv`](https://github.com/dryvist/nix-devenv) `lib/pre-commit-hooks.nix` + `flake-modules/profiles/<name>.nix` | `imports = [ inputs.nix-devenv.flakeModules.<profile> ]` in the consumer's `flake.nix` |
+| Hook definitions (Nix path) | [`jpe-nix/nix-devenv`](https://github.com/jpe-nix/nix-devenv) `lib/pre-commit-hooks.nix` + `flake-modules/profiles/<name>.nix` | `imports = [ inputs.nix-devenv.flakeModules.<profile> ]` in the consumer's `flake.nix` |
 | Hook definitions (non-Nix path) | [`JacobPEvans/.github`](https://github.com/JacobPEvans/.github) `precommit/templates/<profile>.yaml` | Copy at scaffold; Renovate keeps `rev:` pins fresh ([policy](/cicd/reference/dependency-automation)) |
 | `.markdownlint-cli2.yaml` | `JacobPEvans/.github` at the root | Nix path: the base profile's markdownlint-cli2 hook passes it as `--config` when the repo has no markdownlint config of its own; CI: `_markdown-lint.yml` uses it under the same rule |
 | `.tflint.hcl` | `JacobPEvans/.github` `precommit/configs/` | Nix path: `nix-devenv.lib.fetch-shared-configs` materialises nix-store paths; non-Nix: copy at scaffold |
@@ -40,7 +40,7 @@ Pick one per consumer repo.
 
 ## Consumer pattern: Nix path
 
-`vN` below stands for the current major tag of `dryvist/nix-devenv`.
+`vN` below stands for the current major tag of `jpe-nix/nix-devenv`.
 
 ```nix
 # flake.nix in any consumer repo
@@ -49,7 +49,7 @@ Pick one per consumer repo.
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-26.05-darwin";
     flake-parts.url = "github:hercules-ci/flake-parts";
     nix-devenv = {
-      url = "github:dryvist/nix-devenv?ref=vN";
+      url = "github:jpe-nix/nix-devenv?ref=vN";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -69,7 +69,7 @@ Pick one per consumer repo.
 Scaffold this layout into a new repo via:
 
 ```bash
-nix flake init -t "github:dryvist/nix-devenv?ref=vN#with-hooks"
+nix flake init -t "github:jpe-nix/nix-devenv?ref=vN#with-hooks"
 direnv allow
 pre-commit install
 ```
@@ -98,7 +98,7 @@ pre-commit install
 
 - **Renovate manages dependency updates.** See [Dependency automation](/cicd/reference/dependency-automation)
   for the shared schedule and flake-lock policy.
-- **New repo onboarding is one line.** `nix flake init -t "github:dryvist/nix-devenv?ref=vN#with-hooks"` plus picking a profile, no copy-paste of 30 lines of YAML.
+- **New repo onboarding is one line.** `nix flake init -t "github:jpe-nix/nix-devenv?ref=vN#with-hooks"` plus picking a profile, no copy-paste of 30 lines of YAML.
 
 ## What stays per-repo
 
@@ -120,7 +120,7 @@ The architecture explicitly does NOT centralise everything. Hooks with low cover
 - A clean migration PR adds `flake.nix` + `flake.lock`, modifies `.envrc`, deletes `.pre-commit-config.yaml`, and deletes the duplicated lint config files that the canonical now covers.
 
 For AI agents, these decisions are recorded in the on-demand [`pre-commit-architecture`
-skill](https://github.com/dryvist/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md)
+skill](https://github.com/JacobPEvans-ai/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md)
 (claude-code-plugins, `git-workflows` plugin). It loads when an agent edits pre-commit config or
 scaffolds hooks.
 
@@ -137,10 +137,10 @@ scaffolds hooks.
 
 ## References
 
-- [`dryvist/nix-devenv`](https://github.com/dryvist/nix-devenv): Nix-path canonical
+- [`jpe-nix/nix-devenv`](https://github.com/jpe-nix/nix-devenv): Nix-path canonical
 - [`JacobPEvans/.github` `precommit/README.md`](https://github.com/JacobPEvans/.github/blob/main/precommit/README.md): non-Nix-path canonical + architecture rationale
-- [`dryvist/claude-code-plugins` `pre-commit-architecture`
-  skill](https://github.com/dryvist/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md):
+- [`JacobPEvans-ai/claude-code-plugins` `pre-commit-architecture`
+  skill](https://github.com/JacobPEvans-ai/claude-code-plugins/blob/main/git-workflows/skills/pre-commit-architecture/SKILL.md):
   on-demand rule for AI agents
 - [cachix/git-hooks.nix](https://github.com/cachix/git-hooks.nix): upstream hook framework
 - [flake-parts](https://flake.parts): Nix flake composition framework
