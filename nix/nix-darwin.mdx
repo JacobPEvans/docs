@@ -20,9 +20,6 @@ The macOS system layer. Everything below it is just `inputs`.
 - Imports [`nix-home`](/nix/nix-home) as `home-manager` input for user-level config
 - Imports [`nix-ai`](/nix/nix-ai) for AI tooling that should live on the system PATH
 - Pins the nixpkgs channel and applies overlays once for the whole machine
-- Runs the `dev.local.ws-monitor` LaunchDaemon, which saves WindowServer captures on a freeze
-  ([module](https://github.com/dryvist/nix-darwin/blob/v4.11.0/modules/darwin/ws-monitor.nix))
-- Enables tailspin during activation
 
 ## How it fits
 

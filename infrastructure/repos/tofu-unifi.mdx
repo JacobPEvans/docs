@@ -25,10 +25,8 @@ One generic module per resource type covers the controller's data plane:
   egress rate limits and broadcast, multicast, and unicast storm-control fields
   ([#255](https://github.com/dryvist/tofu-unifi/pull/255))
 - MAC-pinned fixed-IP reservations
-- Firewall groups (the port/address sets). Firewall *rules* (including a generic established/related
-  stateful-return rule) are written but deferred. See [provider
-  notes](#provider-notes-unifi-network-9)
-- WAN uplinks (primary, secondary, LTE failover), the WireGuard VPN server, RADIUS, and the controller's dynamic-DNS record
+- Firewall groups (the port/address sets), zones, and zone policies
+- WAN uplinks (primary, secondary, LTE failover), the WireGuard VPN server, RADIUS, and the controller's dynamic-DNS records
 - Subnet values are non-secret desired state shared by both repos.
 
 ## How it fits
@@ -49,8 +47,7 @@ controller ID, by MAC for clients, by name for WANs). Then the code field-aligns
 committed config matches reality. A clean adoption plans to zero change, not a re-create. Two
 safety rails are non-negotiable. A full controller snapshot lands in a companion read-side repo as
 the rollback reference **before every apply**. The reviewer checks the plan for any destroy or
-replace **before** it runs. New firewall rules ship turned off, and later changes flip them on one at
-a time.
+replace **before** it runs.
 
 ## Why per-service VLANs
 
@@ -66,9 +63,8 @@ flows that need to cross a VLAN boundary (plus DNS, NTP, and management
 baselines). The **guest-level layer** (each Proxmox VM/LXC's own firewall,
 provisioned by `tofu-proxmox`) is live today. Every guest's default input and
 output policy is deny, with per-service allow rules opened only for the ports
-that guest actually needs. The **network-level layer** (the deferred UniFi inter-VLAN and local
-rules described earlier) follows the same model but isn't enforced yet. It activates once the
-provider/controller rule-index gap closes.
+that guest actually needs. The **network-level layer** (UniFi zone policies, enforced by the
+gateway) follows the same model.
 
 ## Provider notes (UniFi Network 9)
 
@@ -76,12 +72,6 @@ The `ubiquiti-community/unifi` provider is current and capable, but it lags UniF
 **Network 9** in a few spots worth knowing before you adopt a controller. These are
 provider/controller version gaps, not configuration mistakes:
 
-- **Legacy firewall rules vs the new index range.** Network 9 renumbered gateway
-  firewall-rule indices; the provider still validates the old range. New rules can't be
-  created in either band until the provider catches up, so rule config is written but
-  parked (turned off) for now. Firewall *groups* are unaffected.
-- **No zone-based firewall resources yet.** Network 9's zone-based firewall has no
-  provider resource; that policy stays UI-managed.
 - **No IPS / threat-management / suppression resource.** Source-direction IDS/IPS
   suppression (for example, exempting a known-opaque VPN tunnel's source host from
   inspection; see [VPN-locked egress reliability](/infrastructure/vpn-egress-failover))
@@ -169,6 +159,6 @@ hang off it.
   Sticky VPN-endpoint failover, and an IDS/IPS false-positive lesson.
 </Card>
   <Card title="tofu-unifi (private)" icon="github">
-    Provider config, networks, port profiles, firewall rules. Private infrastructure. No public source.
+    Provider config, networks, port profiles, firewall policies. Private infrastructure. No public source.
   </Card>
 </CardGroup>
