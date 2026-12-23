@@ -39,8 +39,8 @@ config across repos. Org rulesets define this once and apply it to repositories 
 - **Default branch.** A git-flow repository gets `develop` as its default branch. When the branch is already
   the default, a data-driven import block adopts it into state and OpenTofu makes no call.
 - **Repository family.** `family` is an optional single-select repository property. Only a repository whose `repos.yml` entry sets a `family` receives a value. All others stay unset.
-- **Labels.** [`labels.yml`](https://github.com/JacobPEvans/tofu-github/blob/main/labels.yml) is the one
-  label definition, and OpenTofu applies it to every unarchived repo, forks included. A `moved`
+- **Labels.** [`labels.yml`](https://github.com/JacobPEvans/.github/blob/main/.github/labels.yml) in
+  `JacobPEvans/.github` is the one label definition, and OpenTofu applies it to every unarchived repo, forks included. A `moved`
   block moves the label state to the org-wide resource address. A data-driven import block adopts labels that already exist on a repo, matched case-insensitively by name, and creates the rest.
 - **Repo settings.** Every unarchived repo is governed by default: auto-merge on, delete-branch-on-merge
   on, and vulnerability alerts on. All 76 unarchived repos carry these settings.

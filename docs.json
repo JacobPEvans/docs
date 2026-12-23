@@ -146,11 +146,11 @@
     },
     {
       "source": "/autonomous-agents/github-access",
-      "destination": "/hermes/autonomous-agents"
+      "destination": "/hermes/apps/autonomous-agents"
     },
     {
       "source": "/autonomous-agents/roadmap",
-      "destination": "/hermes/autonomous-agents"
+      "destination": "/hermes/apps/autonomous-agents"
     },
     {
       "source": "/explainers/secrets-that-expire",
@@ -326,7 +326,7 @@
     },
     {
       "source": "/autonomous-agents/overview",
-      "destination": "/hermes/autonomous-agents"
+      "destination": "/hermes/apps/autonomous-agents"
     },
     {
       "source": "/autonomous-agents/runtime",
@@ -470,7 +470,7 @@
     },
     {
       "source": "/infrastructure/data-platform-resilience",
-      "destination": "/database/data-platform-resilience"
+      "destination": "/database/apps/data-platform-resilience"
     },
     {
       "source": "/infrastructure/deployment-state-contract",
@@ -691,6 +691,14 @@
     {
       "source": "/tools/overview",
       "destination": "/cicd/reference/tools"
+    },
+    {
+      "source": "/database/data-platform-resilience",
+      "destination": "/database/apps/data-platform-resilience"
+    },
+    {
+      "source": "/hermes/autonomous-agents",
+      "destination": "/hermes/apps/autonomous-agents"
     }
   ],
   "colors": {
@@ -749,8 +757,8 @@
                 "group": "Storage and media",
                 "pages": [
                   "media/apps/media-stack",
-                  "database/data-platform-resilience",
-                  "storage/reference/zfs-backup-replication"
+                  "storage/reference/zfs-backup-replication",
+                  "database/apps/data-platform-resilience"
                 ]
               },
               {
@@ -935,10 +943,10 @@
               "agents/apps/herdr",
               "agents/reference/agent-runtime",
               "agents/reference/harness-trust-tiers",
-              "hermes/autonomous-agents",
               "networking/apps/nautobot-source-of-truth",
               "productivity/apps/incident-management",
-              "productivity/reference/task-management"
+              "productivity/reference/task-management",
+              "hermes/apps/autonomous-agents"
             ]
           },
           {
