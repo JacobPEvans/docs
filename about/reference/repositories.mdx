@@ -28,7 +28,7 @@ OpenTofu / Terraform / Ansible that builds and configures the homelab.
 | [tofu-aws-templates](https://github.com/dryvist/tofu-aws-templates) | Per-project AWS state-backend bootstrap template | |
 | [tofu-github](https://github.com/JacobPEvans/tofu-github) | Declarative GitHub org governance: rulesets, settings | [hub](/cicd/apps/tofu-github) |
 | [iac-platform](https://github.com/dryvist/iac-platform) | Self-hosted Terrakube + Semaphore UI: remote OpenTofu/Ansible execution | |
-| [nix-pxe-bootstrap](https://github.com/dryvist/nix-pxe-bootstrap) | NixOS-on-Pi netboot + Proxmox auto-installer | — |
+| [nix-pxe-bootstrap](https://github.com/jpe-nix/nix-pxe-bootstrap) | NixOS-on-Pi netboot + Proxmox auto-installer | — |
 
 ## Observability
 
@@ -56,12 +56,12 @@ Declarative macOS host, dev environment, AI tooling, and dev shells.
 
 | Repo | Does | More |
 | --- | --- | --- |
-| [nix-darwin](https://github.com/dryvist/nix-darwin) | macOS system config + home-manager orchestration | [hub](/workstation/apps/nix-darwin) |
-| [nix-home](https://github.com/dryvist/nix-home) | Cross-platform user dev environment | [hub](/workstation/apps/nix-home) |
+| [nix-darwin](https://github.com/jpe-nix/nix-darwin) | macOS system config + home-manager orchestration | [hub](/workstation/apps/nix-darwin) |
+| [nix-home](https://github.com/jpe-nix/nix-home) | Cross-platform user dev environment | [hub](/workstation/apps/nix-home) |
 | [nix-ai](https://github.com/jpe-nix/nix-ai) | AI coding toolkit: Claude, Gemini, Copilot, MCP | [hub](/agents/apps/nix-ai) |
-| [nix-devenv](https://github.com/dryvist/nix-devenv) | Reusable dev shells (Terraform, Ansible, K8s, AI/ML) | [hub](/workstation/apps/nix-devenv) |
-| [nix-claude-code](https://github.com/dryvist/nix-claude-code) | Declarative Claude Code config in Nix | [hub](/agents/apps/nix-claude-code) |
-| [nixos-ai](https://github.com/dryvist/nixos-ai) | NixOS system configs for AI workloads (LLM inference, ROCm, model serving) | — |
+| [nix-devenv](https://github.com/jpe-nix/nix-devenv) | Reusable dev shells (Terraform, Ansible, K8s, AI/ML) | [hub](/workstation/apps/nix-devenv) |
+| [nix-claude-code](https://github.com/jpe-nix/nix-claude-code) | Declarative Claude Code config in Nix | [hub](/agents/apps/nix-claude-code) |
+| [nixos-ai](https://github.com/jpe-nix/nixos-ai) | NixOS system configs for AI workloads (LLM inference, ROCm, model serving) | — |
 
 ## AI Development
 
@@ -70,10 +70,10 @@ Shared instructions and plugins power the AI development pipeline, which runs th
 | Repo | Does | More |
 | --- | --- | --- |
 | [ai-llm-prompts](https://github.com/jpe-ai-agents/ai-llm-prompts) | Shared agent instructions and prompt catalog | [hub](/agents/apps/ai-llm-prompts) |
-| [ai-assistant-instructions](https://github.com/dryvist/ai-assistant-instructions) | Pointer to the shared instruction catalog | [hub](/agents/apps/ai-assistant-instructions) |
-| [claude-code-plugins](https://github.com/dryvist/claude-code-plugins) | Custom Claude Code plugins | [hub](/agents/apps/claude-code-plugins) |
+| [ai-assistant-instructions](https://github.com/JacobPEvans-ai/ai-assistant-instructions) | Pointer to the shared instruction catalog | [hub](/agents/apps/ai-assistant-instructions) |
+| [claude-code-plugins](https://github.com/JacobPEvans-ai/claude-code-plugins) | Custom Claude Code plugins | [hub](/agents/apps/claude-code-plugins) |
 | [.github-ai](https://github.com/JacobPEvans/.github-ai) | Shared AI review and agent workflows | [hub](/cicd/apps/ai-workflows) |
-| [claude-code-routines](https://github.com/dryvist/claude-code-routines) | Scheduled portfolio-management routines | [hub](/agents/apps/claude-code-routines) |
+| [claude-code-routines](https://github.com/jpe-claude/claude-code-routines) | Scheduled portfolio-management routines | [hub](/agents/apps/claude-code-routines) |
 | [claude-code-best-practice](https://github.com/dryvist/claude-code-best-practice) | Vibe-coding → agentic-engineering practice | — |
 
 ## Dev Tools
@@ -82,7 +82,7 @@ Templates and standalone tools.
 
 | Repo | Does | More |
 | --- | --- | --- |
-| [mlx-benchmarks](https://github.com/dryvist/mlx-benchmarks) | MLX + local LLMs on Apple Silicon | [hub](/llm/apps/mlx-benchmarks) |
+| [mlx-benchmarks](https://github.com/JacobPEvans-ai/mlx-benchmarks) | MLX + local LLMs on Apple Silicon | [hub](/llm/apps/mlx-benchmarks) |
 | [python-template](https://github.com/JacobPEvans/python-template) | Python project template (pytest, Ruff, MyPy) | — |
 | [raycast-smart-issue](https://github.com/JacobPEvans-ai/raycast-smart-issue) | Archived Raycast extension: AI GitHub issue generation | — |
 
@@ -90,10 +90,10 @@ Templates and standalone tools.
 
 | Repo | Does | More |
 | --- | --- | --- |
-| [docs](https://github.com/dryvist/docs) | This site: the public architecture map | — |
+| [docs](https://github.com/JacobPEvans/docs) | This site: the public architecture map | — |
 | [.github](https://github.com/JacobPEvans/.github) | Shared CI and release workflows, Renovate presets, and org community-health files | — |
 | [repo-graph](https://github.com/JacobPEvans/repo-graph) | Daily [map](https://jacobpevans.github.io/repo-graph/) of how the public repos depend on each other | [how it fits together](/about/reference/how-it-fits-together) |
-| [secrets-sync](https://github.com/JacobPEvans-personal/secrets-sync) | Distributes secrets and variables to GitHub Actions | |
+| [secrets-sync](https://github.com/JacobPEvans-OG/secrets-sync) | Distributes secrets and variables to GitHub Actions | |
 
 <Note>
   Private repos (the live homelab, real network config, schemas) are catalogued on the gated [dryvist site](https://docs.dryvist.com), not here.

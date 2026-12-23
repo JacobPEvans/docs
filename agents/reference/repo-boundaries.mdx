@@ -25,7 +25,7 @@ The `ai-assistant-instructions` repository points to the shared instruction tree
 
 The instruction catalog is vendor-agnostic. Claude Code, Antigravity, GitHub Copilot, and Codex read
 the shared files. The plugins repo is Claude-Code-specific because plugins are a Claude Code concept.
-The docs repo is for humans and AI that need to understand the system.
+The docs repo is for the operator and AI that need to understand the system.
 
 Tool *permissions* (the allow / ask / deny lists) are not in any of these
 repos. They live in the Nix layer at [`nix-claude-code`](/agents/apps/nix-claude-code)
@@ -71,7 +71,7 @@ both rules and plugins load into a session and behave as one configuration surfa
 is asynchronous: docs are reference material, not loaded at runtime.
 
 <RepoFit>
-The rule of thumb: anything an AI tool needs at runtime lives in one of the first two repos. Anything a person needs to *understand* the system lives in the docs repo.
+The rule of thumb: anything an AI tool needs at runtime lives in one of the first two repos. Anything the operator needs to *understand* the system lives in the docs repo.
 </RepoFit>
 
 ## How updates flow

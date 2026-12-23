@@ -16,7 +16,7 @@ log port.
 
 Five source groups, two ingress load balancers (HAProxy for TCP syslog, nginx for UDP), one Cribl
 Edge/Stream spine, three sinks. Splunk indexes supported logs and metrics over per-index HEC.
-Langfuse and Phoenix each receive OTLP traces; Splunk receives no traces.
+Langfuse, Phoenix and the Splunk index `otel_traces` each receive OTLP traces.
 
 {/*Shape: parallel convergence. Boundary crossings: 0 (no subgraphs). */}
 {/* Ranks: 5 sources max. Total nodes: 12 (≤12). Aspect: ~2:1 LR. Pass.*/}
@@ -234,16 +234,15 @@ flowchart LR
 
 Orchestration apps emit OpenTelemetry to Cribl Edge's OTLP HTTP source. Edge
 forwards spans to Stream over S2S. Stream fans them out to Langfuse and
-[Phoenix](/observability/apps/phoenix). It drops marked spans before the Splunk
-leg. These source changes are **MERGED in git; NOT DEPLOYED**:
+[Phoenix](/observability/apps/phoenix). The general Splunk leg drops marked spans;
+`otel_traces_to_splunk` carries them to the index `otel_traces`. These source changes are **MERGED in git; NOT DEPLOYED**:
 
 - Span fan-out: [PR #2426](https://github.com/dryvist/ansible-proxmox-apps/pull/2426), commit `728dc754`.
-- Alert delivery through Stream: [PR #2417](https://github.com/dryvist/ansible-proxmox-apps/pull/2417) and [PR #2740](https://github.com/dryvist/nix-darwin/pull/2740).
-- Catalog: [PR #1077](https://github.com/dryvist/ansible-proxmox-ai/pull/1077) and [PR #2737](https://github.com/dryvist/nix-darwin/pull/2737).
+- Alert delivery through Stream: [PR #2417](https://github.com/dryvist/ansible-proxmox-apps/pull/2417) and [PR #2740](https://github.com/jpe-nix/nix-darwin/pull/2740).
+- Catalog: [PR #1077](https://github.com/dryvist/ansible-proxmox-ai/pull/1077) and [PR #2737](https://github.com/jpe-nix/nix-darwin/pull/2737).
 
-All are **NOT DEPLOYED**. Acceptance is pending the Stream converge. During
-15 minutes, Splunk must show zero new span events and the trace backend must
-show a known trace. See [Data pipelines](/observability/reference/data-pipelines#fan-out-every-source-to-every-destination)
+All are **NOT DEPLOYED**. Acceptance is a known trace in the trace
+backend. See [Data pipelines](/observability/reference/data-pipelines#fan-out-every-source-to-every-destination)
 for the signal-specific destinations.
 
 {/*Shape: parallel convergence (fan-out). Boundary crossings: 0. */}

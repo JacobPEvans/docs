@@ -158,9 +158,9 @@ review-required PRs.
 
 Project-level package managers use native settings for a seven-day release age on third-party updates:
 
-- **uv in `nix-ai` orchestrator.** Set `exclude-newer = "7 days"` and
+- **uv in the MLX server of `nix-ai`.** Sets a shorter age, `exclude-newer = "3 days"`, and
   `required-version = ">=0.9.17"` in
-  [`orchestrator/pyproject.toml`](https://github.com/jpe-nix/nix-ai/blob/develop/orchestrator/pyproject.toml).
+  [`mlx-server/pyproject.toml`](https://github.com/jpe-nix/nix-ai/blob/develop/mlx-server/pyproject.toml).
 - **Bun in `JacobPEvans/.github-ai`.** Set `minimumReleaseAge = 604800` seconds in
   [`bunfig.toml`](https://github.com/JacobPEvans/.github-ai/blob/main/bunfig.toml).
 - **uv in `python-template`.** Set `exclude-newer = "7 days"` and `required-version = ">=0.9.17"` in
@@ -177,7 +177,7 @@ Project-level package managers use native settings for a seven-day release age o
 
 
 The
-[`nix-home` Home Manager package config](https://github.com/dryvist/nix-home/blob/develop/modules/home-manager/npm/config.nix)
+[`nix-home` Home Manager package config](https://github.com/jpe-nix/nix-home/blob/develop/modules/home-manager/npm/config.nix)
 also writes user-level settings:
 
 - npm's `.npmrc` sets `min-release-age=7`.

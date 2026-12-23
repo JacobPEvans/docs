@@ -8,7 +8,7 @@ import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
 Declare the Claude Code you want. Apply. Roll it back with one command. Reproduce it on every machine.
 
-<RepoMeta language="Nix" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/nix-claude-code" />
+<RepoMeta language="Nix" status="active" lastActive="this week" repoUrl="https://github.com/jpe-nix/nix-claude-code" />
 
 `nix-claude-code` ships [Claude Code](https://www.anthropic.com/claude-code) as composable
 home-manager modules. Marketplaces, plugins, statusline themes, hooks, MCP servers, and permission
@@ -59,12 +59,12 @@ The four-repo Nix split each owns a slice of the install:
 
 <Steps>
 <Step title="Add the flake input">
-Add `nix-claude-code.url = "github:dryvist/nix-claude-code?ref=vN"` to your flake `inputs`, where `vN` is the current major tag. The flake lock holds the exact revision. Set
+Add `nix-claude-code.url = "github:jpe-nix/nix-claude-code?ref=vN"` to your flake `inputs`, where `vN` is the current major tag. The flake lock holds the exact revision. Set
 `nix-claude-code.inputs.nixpkgs.follows = "nixpkgs"` and the same for `home-manager` so versions
 stay aligned.
 </Step>
 <Step title="Scaffold from a template">
-`nix flake init -t "github:dryvist/nix-claude-code?ref=vN#minimal"` (or `#flake-parts` if you already use flake-parts). The minimal template is the fastest way to see the wiring.
+`nix flake init -t "github:jpe-nix/nix-claude-code?ref=vN#minimal"` (or `#flake-parts` if you already use flake-parts). The minimal template is the fastest way to see the wiring.
 </Step>
 <Step title="Declare the install">
 Set `programs.claude.enabledPlugins`, `programs.claude.mcpServers`, and `programs.claude.permissions` in your home-manager config. Run `home-manager switch` or `darwin-rebuild switch`.
@@ -101,7 +101,7 @@ Set `programs.claude.enabledPlugins`, `programs.claude.mcpServers`, and `program
 <Card
   title="Source on GitHub"
   icon="github"
-  href="https://github.com/dryvist/nix-claude-code">
+  href="https://github.com/jpe-nix/nix-claude-code">
   Modules, templates, full README.
 </Card>
 </CardGroup>

@@ -60,7 +60,7 @@ Modules read `userConfig` via `_module.args`. Only `maintainer-profile.nix` impo
 To override a value, set it in your own `nix-darwin` config through `extraSpecialArgs`. You can
 also import the module and set its options.
 
-The [nix-ai-open-harness Home Manager module](https://github.com/dryvist/nix-ai-open-harness/blob/main/flake.nix)
+The [nix-ai-open-harness Home Manager module](https://github.com/jpe-nix/nix-ai-open-harness/blob/main/flake.nix)
 wraps nix-ai's OpenCode module. Its default value for `awesome-claude-skills`
 uses `lib.mkDefault`, so a consumer's explicit module argument takes priority.
 
@@ -126,8 +126,7 @@ install `agy`, but no plugin or job calls it autonomously.
 
 ### Claude Code settings
 
-The default Home Manager module links `~/.claude/settings.json` from the Nix store
-([module](https://github.com/jpe-nix/nix-ai/blob/develop/modules/claude/read-only-settings.nix)).
+The default Home Manager module links `~/.claude/settings.json` from the Nix store.
 A choice you make inside a session, such as `/model` or `/effort`, lasts for that session only.
 Declare a lasting preference in Nix. The module notes list
 [what else a read-only file changes](https://github.com/jpe-nix/nix-claude-code/blob/develop/docs/read-only-settings.md).

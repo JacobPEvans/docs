@@ -8,7 +8,7 @@ The goal: file a GitHub Issue, grab coffee, come back to a PR that's been implem
 reviewed by multiple AI models. All that's left is a thumbs up. Not fully there yet, but close enough
 to be dangerous.
 
-Humans decide *what* to build. AI agents handle the *how*. Automation runs the boring parts. A human
+Operators decide *what* to build. AI agents handle the *how*. Automation runs the boring parts. The operator
 gives the final sign-off. Claude, Antigravity, Copilot, and local MLX models each do what they're
 best at. The right model gets the right job, instead of throwing everything at one.
 
@@ -110,7 +110,7 @@ See [Homelab GPU](/llm/reference/self-hosted-chatgpt) for routing conventions, l
 <Card
   title="claude-code-routines"
   icon="clock"
-  href="https://github.com/dryvist/claude-code-routines">
+  href="https://github.com/jpe-claude/claude-code-routines">
   Scheduled remote-agent routines on Claude.ai.
 </Card>
 <Card
@@ -135,5 +135,5 @@ the actual triggers, callers, and skill mechanics that drive this pipeline end-t
 
 Every interaction in this pipeline emits OpenTelemetry. Cribl Edge and Stream route logs and
 supported metrics to Splunk. Cribl routes traces to Langfuse and [Phoenix](/observability/apps/phoenix)
-(merged in git, not yet deployed); Splunk receives no traces. [Purpose-built Splunk apps](/observability/reference/telemetry-overview) visualize the
+(merged in git, not yet deployed); Splunk receives the same spans in `otel_traces`. [Purpose-built Splunk apps](/observability/reference/telemetry-overview) visualize the
 logs and metrics. If an AI agent touched code, there's a trace.
