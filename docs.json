@@ -179,6 +179,82 @@
     {
       "source": "/infrastructure/terraform/consuming-repo",
       "destination": "/infrastructure/overview"
+    },
+    {
+      "source": "/ai-development/mcp-tool-plane",
+      "destination": "/llm/reference/mcp-tool-plane"
+    },
+    {
+      "source": "/ai-development/model-routing",
+      "destination": "/llm/reference/model-routing"
+    },
+    {
+      "source": "/infrastructure/media-stack",
+      "destination": "/media/apps/media-stack"
+    },
+    {
+      "source": "/infrastructure/repos/ansible-proxmox-ai",
+      "destination": "/llm/apps/ansible-proxmox-ai"
+    },
+    {
+      "source": "/local-llm/apple-silicon",
+      "destination": "/llm/apps/apple-silicon"
+    },
+    {
+      "source": "/local-llm/backends",
+      "destination": "/llm/reference/mlx-backends"
+    },
+    {
+      "source": "/local-llm/choosing-a-model",
+      "destination": "/llm/reference/choosing-a-model"
+    },
+    {
+      "source": "/local-llm/distributed",
+      "destination": "/llm/reference/distributed"
+    },
+    {
+      "source": "/local-llm/homelab-gpu",
+      "destination": "/llm/reference/self-hosted-chatgpt"
+    },
+    {
+      "source": "/local-llm/mac-studio",
+      "destination": "/llm/apps/mac-studio"
+    },
+    {
+      "source": "/local-llm/memory-ceilings",
+      "destination": "/llm/reference/memory-ceilings"
+    },
+    {
+      "source": "/local-llm/models-and-quantization",
+      "destination": "/llm/reference/models-and-quantization"
+    },
+    {
+      "source": "/local-llm/nix-serving-stack",
+      "destination": "/llm/reference/nix-serving-stack"
+    },
+    {
+      "source": "/local-llm/overview",
+      "destination": "/llm/reference/local-inference"
+    },
+    {
+      "source": "/local-llm/prompt-cache-and-concurrency",
+      "destination": "/llm/reference/prompt-cache-concurrency"
+    },
+    {
+      "source": "/local-llm/speculative-decoding",
+      "destination": "/llm/reference/speculative-decoding"
+    },
+    {
+      "source": "/local-llm/verifying-the-instrument",
+      "destination": "/llm/how-to/verifying-the-instrument"
+    },
+    {
+      "source": "/tools/bifrost",
+      "destination": "/llm/apps/bifrost"
+    },
+    {
+      "source": "/tools/mlx-benchmarks",
+      "destination": "/llm/apps/mlx-benchmarks"
     }
   ],
   "colors": {
@@ -294,7 +370,7 @@
                 "pages": [
                   "infrastructure/zfs-backup-replication",
                   "infrastructure/data-platform-resilience",
-                  "infrastructure/media-stack"
+                  "media/apps/media-stack"
                 ]
               },
               {
@@ -305,8 +381,8 @@
                   "infrastructure/repos/tofu-github",
                   "infrastructure/repos/ansible-proxmox",
                   "infrastructure/repos/ansible-proxmox-apps",
-                  "infrastructure/repos/ansible-proxmox-ai",
-                  "infrastructure/repos/orbstack-kubernetes"
+                  "infrastructure/repos/orbstack-kubernetes",
+                  "llm/apps/ansible-proxmox-ai"
                 ]
               },
               {
@@ -397,9 +473,9 @@
             "group": "Tools",
             "pages": [
               "tools/overview",
-              "tools/mlx-benchmarks",
               "tools/automation",
-              "tools/bifrost"
+              "llm/apps/bifrost",
+              "llm/apps/mlx-benchmarks"
             ]
           }
         ]
@@ -414,8 +490,6 @@
               "ai-development/overview",
               "ai-development/ai-orchestration-stack",
               "ai-development/multi-model-review",
-              "ai-development/model-routing",
-              "ai-development/mcp-tool-plane",
               "ai-development/oh-my-openagent",
               "ai-development/agent-instruction-stack",
               "autonomous-agents/hermes-agent",
@@ -430,7 +504,9 @@
                   "ai-development/skills/ship-and-finalize",
                   "ai-development/skills/codeql-resolution"
                 ]
-              }
+              },
+              "llm/reference/mcp-tool-plane",
+              "llm/reference/model-routing"
             ]
           },
           {
@@ -456,20 +532,20 @@
           {
             "group": "Local LLM",
             "pages": [
-              "local-llm/overview",
               "local-llm/context",
-              "local-llm/apple-silicon",
-              "local-llm/memory-ceilings",
-              "local-llm/prompt-cache-and-concurrency",
-              "local-llm/mac-studio",
-              "local-llm/nix-serving-stack",
-              "local-llm/models-and-quantization",
-              "local-llm/choosing-a-model",
-              "local-llm/backends",
-              "local-llm/speculative-decoding",
-              "local-llm/verifying-the-instrument",
-              "local-llm/distributed",
-              "local-llm/homelab-gpu"
+              "llm/apps/apple-silicon",
+              "llm/apps/mac-studio",
+              "llm/how-to/verifying-the-instrument",
+              "llm/reference/choosing-a-model",
+              "llm/reference/distributed",
+              "llm/reference/local-inference",
+              "llm/reference/memory-ceilings",
+              "llm/reference/mlx-backends",
+              "llm/reference/models-and-quantization",
+              "llm/reference/nix-serving-stack",
+              "llm/reference/prompt-cache-concurrency",
+              "llm/reference/self-hosted-chatgpt",
+              "llm/reference/speculative-decoding"
             ]
           }
         ]

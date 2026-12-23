@@ -5,7 +5,7 @@ page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
 An always-on desktop-class Apple Silicon host provides model capacity for supported workloads.
-Model selection and placement follow [Model routing](/ai-development/model-routing).
+Model selection and placement follow [Model routing](/llm/reference/model-routing).
 
 The stationary Mac Studio (M4 Max, 128 GB Unified Memory) acts as the always-on `llm-large` serving
 host. It also runs the org's **mac-fleet** GitHub Actions runner (Linux ARM64 inside an Apple
@@ -72,7 +72,7 @@ have no catalog entry yet; their size shows inline until one is added.
 | **OLD: `Qwen3-Next-80B-A3B-Instruct-4bit`** | catalog | Historical agentic evaluation | See the model policy for current disposition; this row is not a serving assignment. |
 | **OLD: `Qwen3-Next-80B-A3B-Thinking-4bit`** | catalog | Historical deep-escalation evaluation | See the model policy for current disposition; this row is not a serving assignment. |
 | **OLD; PROTECTED: recorded resident: `Qwen3-Coder-30B-A3B-4bit`** | catalog | Historical coding evaluation | **Historical boilerplate and Terraform/HCL measurements.** This row is evaluation evidence only; current host-role placement is in the model role map. |
-| **`gpt-oss-120b-MXFP4-Q8`** | catalog | Reasoning evaluation | In the recorded evaluation, it was useful for constrained prose and SPL query authoring. It was loaded on demand and idle-unloaded after 900 s. It showed complex reasoning ability and weak code review (confident false positives). **The recorded serving-layer gap:** it emitted semantically correct calls in its own channel markup, but the server had no parser for that format, so `tool_calls` returned empty and the markup leaked into `content` (verified 2026-07-26/27). The parser patch landed with a per-model toggle. The leakage is real and measured. The throughput argument does not survive remeasurement; see the figures below. See [Backends & tool calling](/local-llm/backends). |
+| **`gpt-oss-120b-MXFP4-Q8`** | catalog | Reasoning evaluation | In the recorded evaluation, it was useful for constrained prose and SPL query authoring. It was loaded on demand and idle-unloaded after 900 s. It showed complex reasoning ability and weak code review (confident false positives). **The recorded serving-layer gap:** it emitted semantically correct calls in its own channel markup, but the server had no parser for that format, so `tool_calls` returned empty and the markup leaked into `content` (verified 2026-07-26/27). The parser patch landed with a per-model toggle. The leakage is real and measured. The throughput argument does not survive remeasurement; see the figures below. See [Backends & tool calling](/llm/reference/mlx-backends). |
 | **OLD; PROTECTED: `Qwen3.6-35B-A3B-4bit`** | catalog | Structured-output evaluation | **The uniform-4bit structured-output baseline.** It passed strict JSON port-allocation tests and won the 2026-07-27 standalone throughput bench as the smallest candidate. Thinking was off in the recorded test. The model policy owns current disposition. |
 | **OLD: `Qwen3.6-27B-4bit`** | 16.1 GB (not yet cataloged) | Evaluation; retired 2026-07-07 | **The 2026-07-07 evaluation recorded** 23–27 tok/s, about 4× slower than the 35 B MoE, with low-effort code reviews and no unique capability niche. |
 | **OLD; retired 2026-12-06: `Qwen3.8-27B-4bit`** | 16.1 GB, swap tier (not yet cataloged) | Historical comparison; trialled as default and reverted 2026-08-14 | **Historical comparison and loaded-state record.** August same-host results: 37.1 cumulative / 27.7 decode tokens/s versus 35 B MoE at 138.8 / 106.5. A 2026-10-07 one-request MLX test measured 27.3–27.4 decode tokens/s. A one-user RTX PRO 6000 run measured about 2.3× faster with vLLM/NVFP4; the Mac used MLX 4-bit. These configurations differ. The route is retired, and its weights are deleted from the Macs and GPU cache. |
@@ -117,9 +117,9 @@ The tuning-outcome list after it is not, and is marked accordingly.
 Verified 2026-07-27. Every figure comes from a dedicated worker whose loaded
 weights were confirmed from its running command line. One model was resident
 at a time, never through the proxy. The headline metric is **cumulative**: see
-[the metric definition](/tools/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only)
+[the metric definition](/llm/apps/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only)
 and, just as important,
-[why it is meaningless without its regime](/tools/mlx-benchmarks#cumulative-is-meaningless-without-its-regime).
+[why it is meaningless without its regime](/llm/apps/mlx-benchmarks#cumulative-is-meaningless-without-its-regime).
 
 Identical regime for all four rows: a unique filler prompt of 170–190 tokens
 with `cached_tokens=0` asserted per run, `max_tokens=300`, streaming with usage
@@ -176,7 +176,7 @@ and correctly parsed arguments. No markup leakage on any of them.
   model's weights under other models' labels, which inflated one measurement by
   7x. Any figure not taken from a worker whose command line was inspected is
   under audit. See
-  [Verifying the instrument](/local-llm/verifying-the-instrument). These are
+  [Verifying the instrument](/llm/how-to/verifying-the-instrument). These are
   also decode-only rates, which is the wrong headline metric.
 </Warning>
 

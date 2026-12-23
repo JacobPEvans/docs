@@ -18,7 +18,7 @@ doesn't drift. That was the reasoning for running `vllm-mlx`.
 `vllm-mlx` was removed from [`nix-ai`](/nix/nix-ai) on 2026-10-02. The active
 Mac backend is oMLX 0.8.5, which serves `Qwen4-35B-A3B`. The comparison below
 records why `vllm-mlx` was chosen and is kept as history. For current serving,
-see [How the Nix stack serves a model](/local-llm/nix-serving-stack) and the
+see [How the Nix stack serves a model](/llm/reference/nix-serving-stack) and the
 shared model roster.
 </Warning>
 
@@ -111,7 +111,7 @@ a declarative patch rather than the model being written off.
     The original case cited a cumulative throughput lead of about four and a
     half times. That figure came from a different regime and may have used a
     proxy serving the wrong weights. It is
-    <a href="/tools/mlx-benchmarks#cumulative-is-meaningless-without-its-regime">not comparable</a>.
+    <a href="/llm/apps/mlx-benchmarks#cumulative-is-meaningless-without-its-regime">not comparable</a>.
   </p>
 
   <p>
@@ -159,13 +159,13 @@ equivalent to RAM.
 <Card
   title="Apple Silicon stack"
   icon="microchip"
-  href="/local-llm/apple-silicon">
+  href="/llm/apps/apple-silicon">
   The `llama-swap` + `vllm-mlx` stack these backends slot into.
 </Card>
 <Card
   title="Models & quantization"
   icon="layer-group"
-  href="/local-llm/models-and-quantization">
+  href="/llm/reference/models-and-quantization">
   The quants whose tool formatting the parser has to keep up with.
 </Card>
 <Card
@@ -177,13 +177,13 @@ equivalent to RAM.
 <Card
   title="Benchmarking"
   icon="gauge-high"
-  href="/tools/mlx-benchmarks">
+  href="/llm/apps/mlx-benchmarks">
   Where backend claims get measured instead of believed.
 </Card>
 <Card
   title="Verifying the instrument"
   icon="magnifying-glass-chart"
-  href="/local-llm/verifying-the-instrument">
+  href="/llm/how-to/verifying-the-instrument">
   Proving which weights a server actually loaded before you trust its numbers.
 </Card>
 </CardGroup>

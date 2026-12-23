@@ -65,12 +65,12 @@ handles line-level completion. Local inference covers anything not worth cloud
 tokens.
 
 The reasoning behind that split, and how it is governed once several agents share
-one endpoint, lives on [Model routing](/ai-development/model-routing). The serving
-stack that runs the local tiers is under [Local LLM](/local-llm/overview).
+one endpoint, lives on [Model routing](/llm/reference/model-routing). The serving
+stack that runs the local tiers is under [Local LLM](/llm/reference/local-inference).
 
 ## Local AI gateway (LiteLLM)
 
-The [LiteLLM router pool](/local-llm/homelab-gpu) is the single endpoint for the shared local
+The [LiteLLM router pool](/llm/reference/self-hosted-chatgpt) is the single endpoint for the shared local
 inference fabric on the homelab. Workstation AI tools reach cloud providers (OpenAI, Gemini,
 OpenRouter) directly, using each tool's own native credentials. The router pool isn't in that path.
 
@@ -78,7 +78,7 @@ Tools resolve task classes (Research, Coding, Review, Pre-commit) to a current m
 Never hardcode model identifiers in committed config. When `localOnlyMode` is enabled, every request
 routes exclusively to the local MLX inference server.
 
-See [Homelab GPU](/local-llm/homelab-gpu) for routing conventions, local-only mode details, and provider capabilities.
+See [Homelab GPU](/llm/reference/self-hosted-chatgpt) for routing conventions, local-only mode details, and provider capabilities.
 
 ### Priority order
 

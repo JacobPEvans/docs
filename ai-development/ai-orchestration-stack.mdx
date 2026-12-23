@@ -5,7 +5,7 @@ page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
 The homelab runs a self-hosted layer for building LLM workflows and agents on top
-of its [private model serving](/local-llm/overview). Repository events and
+of its [private model serving](/llm/reference/local-inference). Repository events and
 external agent intake carry production work today. The stateful graph service
 needs a host-level status check before a flow depends on it:
 
@@ -112,7 +112,7 @@ instrumented, and traces fan out to the
 <Card
   title="Local LLM"
   icon="microchip"
-  href="/local-llm/overview">
+  href="/llm/reference/local-inference">
   The private GPU model serving these tools call.
 </Card>
 <Card
@@ -130,7 +130,7 @@ instrumented, and traces fan out to the
 <Card
   title="ansible-proxmox-ai"
   icon="screwdriver-wrench"
-  href="/infrastructure/repos/ansible-proxmox-ai">
+  href="/llm/apps/ansible-proxmox-ai">
   Deploys Dify, LangFlow, and LangGraph. n8n stays in ansible-proxmox-apps as a general app payload.
 </Card>
 </CardGroup>

@@ -14,11 +14,11 @@ rather than asserted. Two hardware envelopes frame it:
   inference. `hw.memsize` on a "128 GB" Mac is exactly `137,438,953,472` bytes
   (128 GiB), and the commonly quoted default GPU wired ceiling of ~75% of RAM
   puts the cap near 96 GiB. That 75% figure is a rule of thumb, not a
-  guarantee. [Measure the real ceiling](/local-llm/memory-ceilings) instead of
+  guarantee. [Measure the real ceiling](/llm/reference/memory-ceilings) instead of
   assuming it.
 - **Two clustered 128 GB machines:** roughly 190–200 GiB usable, at the cost
   of an interconnect and a much more fragile serving path. See
-  [distributed serving](/local-llm/distributed).
+  [distributed serving](/llm/reference/distributed).
 
 <Note>
   Every fact below was checked on **2026-07-27**. The runtime landscape (parser
@@ -716,7 +716,7 @@ silently. And **log the resolved physical model alongside the requested name**.
 This failure is defined by being invisible, and one log line per load makes
 the entire class greppable.
 
-[Verifying the instrument](/local-llm/verifying-the-instrument) is the full
+[Verifying the instrument](/llm/how-to/verifying-the-instrument) is the full
 treatment, including the measurement post-mortem and the two checks that look
 like verification but verify nothing.
 
@@ -742,25 +742,25 @@ not.
 <Card
   title="Models and quantization"
   icon="layer-group"
-  href="/local-llm/models-and-quantization">
+  href="/llm/reference/models-and-quantization">
   The working posture this page supplies the evidence for.
 </Card>
 <Card
   title="Backends and tool calling"
   icon="server"
-  href="/local-llm/backends">
+  href="/llm/reference/mlx-backends">
   The serving layer the tool-parser gate lives in.
 </Card>
 <Card
   title="Memory ceilings"
   icon="gauge"
-  href="/local-llm/memory-ceilings">
+  href="/llm/reference/memory-ceilings">
   Why "usable memory" is a measured number, not 75% of RAM.
 </Card>
 <Card
   title="Distributed serving"
   icon="network-wired"
-  href="/local-llm/distributed">
+  href="/llm/reference/distributed">
   What the second machine actually costs to run.
 </Card>
 </CardGroup>

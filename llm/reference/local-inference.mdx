@@ -40,7 +40,7 @@ The homelab's self-hosted autonomous agents run continuously and connect to
 that same endpoint as their model backend.
 
 Cloud routing follows the policy for the caller. See
-[Model routing](/ai-development/model-routing).
+[Model routing](/llm/reference/model-routing).
 
 ## Current shape, and what's still gated
 
@@ -78,10 +78,10 @@ A boot warmup LaunchAgent (`mlx-warmup`) faults model weights into memory at
 boot so the first request does not pay the cold-start cost.
 
 For the recorded model roster, read
-[What is actually loaded](/local-llm/mac-studio#what-is-actually-loaded), a
+[What is actually loaded](/llm/apps/mac-studio#what-is-actually-loaded), a
 dated record. The re-measured, regime-stated figures live in
-[Re-measured in isolation](/local-llm/mac-studio#re-measured-in-isolation)
-and [the 2026-10-07 single-request comparison](/local-llm/mac-studio#2026-10-07-single-request-measurements).
+[Re-measured in isolation](/llm/apps/mac-studio#re-measured-in-isolation)
+and [the 2026-10-07 single-request comparison](/llm/apps/mac-studio#2026-10-07-single-request-measurements).
 The historical tuning report is in `nix-darwin`
 [MACOS-LLM-PERFORMANCE-TUNING-REPORT.md](https://github.com/dryvist/nix-darwin/blob/main/docs/MACOS-LLM-PERFORMANCE-TUNING-REPORT.md).
 
@@ -94,15 +94,15 @@ The historical tuning report is in `nix-darwin`
 
   The concurrency aggregate also does not generalize. Four streams ran slower
   than one on a large MoE model. Testing in July 2026 confirmed this result. Read
-  [Verifying the instrument](/local-llm/verifying-the-instrument) before you
+  [Verifying the instrument](/llm/how-to/verifying-the-instrument) before you
   cite a number.
 
   Earlier reports used the wrong metric and omitted test conditions. Report
   **cumulative** tokens per second: prompt plus completion over total wall-clock
   time. Always include the prompt size.
-  See [the metric definition](/tools/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only),
-  [why the regime matters](/tools/mlx-benchmarks#cumulative-is-meaningless-without-its-regime),
-  and the [re-measured figures](/local-llm/mac-studio#re-measured-in-isolation).
+  See [the metric definition](/llm/apps/mlx-benchmarks#the-headline-metric-is-cumulative-not-decode-only),
+  [why the regime matters](/llm/apps/mlx-benchmarks#cumulative-is-meaningless-without-its-regime),
+  and the [re-measured figures](/llm/apps/mac-studio#re-measured-in-isolation).
 </Warning>
 
 Note that this does **not** turn two machines into one 256 GB pool. Apple
@@ -111,7 +111,7 @@ The separate, still-gated direction is **combined capacity by sharding**. It
 means a model too big for either machine alone, run across both over a fast
 interconnect, unattended, by morning. That's a capacity win, not a speed win,
 and it remains measurement-gated. See
-[Distributed & multi-Mac](/local-llm/distributed) for the honest picture.
+[Distributed & multi-Mac](/llm/reference/distributed) for the honest picture.
 
 ## The principles that hold across both stacks
 
@@ -124,11 +124,11 @@ and it remains measurement-gated. See
   lives in one place: the AI-stack registry that `nix-ai` writes at activation,
   read as `~/.config/ai-stack/registry.json`. Docs describe the *strategy*; the
   *current id* is a registry value, never hard-coded here. See
-  [Models & quantization](/local-llm/models-and-quantization).
+  [Models & quantization](/llm/reference/models-and-quantization).
 - **Measure, don't claim; then verify the instrument.** No tuning change ships
   on a marketing number, only a measured one. But a measurement is only as good
   as proof of which weights the process loaded, so every number carries that
-  provenance. See [Verifying the instrument](/local-llm/verifying-the-instrument).
+  provenance. See [Verifying the instrument](/llm/how-to/verifying-the-instrument).
 - **MoE for throughput.** A sparse mixture-of-experts model with a few billion
   active parameters decodes far faster than a dense model of the same total
   size. That's the lever that makes a big model usable on a laptop.
@@ -142,49 +142,49 @@ and it remains measurement-gated. See
 <Card
   title="Apple Silicon stack"
   icon="microchip"
-  href="/local-llm/apple-silicon">
+  href="/llm/apps/apple-silicon">
   The M4 Max `mlx-lm` + `llama-swap` stack and every non-secret tuning knob, and *why* each one is set the way it is.
 </Card>
 <Card
   title="Mac Studio serving"
   icon="desktop"
-  href="/local-llm/mac-studio">
+  href="/llm/apps/mac-studio">
   The always-on LAN-shared large-tier model serving host: models, use cases, and headline performance outcomes.
 </Card>
 <Card
   title="Models & quantization"
   icon="layer-group"
-  href="/local-llm/models-and-quantization">
+  href="/llm/reference/models-and-quantization">
   One-resident posture, MoE vs dense, OptiQ / DWQ / mxfp4, and the fast-vs-overnight model tiers.
 </Card>
 <Card
   title="Backends & tool calling"
   icon="server"
-  href="/local-llm/backends">
+  href="/llm/reference/mlx-backends">
   Why the stack chose `vllm-mlx` (retired 2026-10-02), how it compares to Ollama / llama.cpp / mlx-lm / Rapid-MLX, and the tool-calling reliability problem.
 </Card>
 <Card
   title="Distributed & multi-Mac"
   icon="network-wired"
-  href="/local-llm/distributed">
+  href="/llm/reference/distributed">
   The honest two-Mac story: combined capacity via sharding, two-workers-vs-shard, and what's measurement-gated.
 </Card>
 <Card
   title="Homelab GPU"
   icon="server"
-  href="/local-llm/homelab-gpu">
+  href="/llm/reference/self-hosted-chatgpt">
   The always-on, LAN-shared model on a dedicated GPU: a different machine, a bigger model.
 </Card>
 <Card
   title="Verifying the instrument"
   icon="magnifying-glass-chart"
-  href="/local-llm/verifying-the-instrument">
+  href="/llm/how-to/verifying-the-instrument">
   How a server serves the wrong weights silently, the one check that catches it, and the 7x error it hid.
 </Card>
 <Card
   title="Benchmarking"
   icon="gauge-high"
-  href="/tools/mlx-benchmarks">
+  href="/llm/apps/mlx-benchmarks">
   The reproducible harness and public dataset that every tuning decision is measured against.
 </Card>
 </CardGroup>
