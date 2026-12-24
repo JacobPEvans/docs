@@ -96,7 +96,7 @@ flowchart LR
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
   NixAI([nix-ai])
-  Serve([vllm-mlx + llama-swap])
+  Serve([oMLX · mlx-lm])
   Eval([lm-eval · vllm · framework-eval])
   Bench([mlx-benchmarks])
   Dataset[("HF dataset")]
@@ -122,7 +122,7 @@ flowchart LR
 
 | Feeds into | Consumes |
 | --- | --- |
-| [HF dataset](https://huggingface.co/datasets/JacobPEvans/mlx-benchmarks), [HF Space viewer](https://huggingface.co/spaces/JacobPEvans/mlx-benchmarks-viewer) | [`nix-ai`](/agents/apps/nix-ai) (vllm-mlx, llama-swap), `lm-eval`, `vllm`, agent-framework SDKs |
+| [HF dataset](https://huggingface.co/datasets/JacobPEvans/mlx-benchmarks), [HF Space viewer](https://huggingface.co/spaces/JacobPEvans/mlx-benchmarks-viewer) | [`nix-ai`](/agents/apps/nix-ai) (oMLX, mlx-lm), `lm-eval`, `vllm`, agent-framework SDKs |
 
 <Warning>
   **A row is only as good as its weight provenance.** A serving proxy was found
@@ -372,7 +372,7 @@ In the dataset viewer, the `default` config shows the recent window and `history
   title="nix-ai"
   icon="snowflake"
   href="/agents/apps/nix-ai">
-  Packages the inference stack: `vllm-mlx` LaunchAgent, `llama-swap`, MLX module derivations. Where models actually run.
+  Packages the inference stack: the oMLX and mlx-lm launch agents and the MLX module. Where models actually run.
 </Card>
 <Card
   title="nix-darwin"

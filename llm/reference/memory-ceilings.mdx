@@ -10,8 +10,7 @@ page_type: "explanation"
 
 This page covers memory controls for the retired `vllm-mlx` backend. See the
 [Nix serving stack](/llm/reference/nix-serving-stack) for current `mlx-lm`
-memory and cache controls. The former link-watcher mode switch was removed on
-2026-10-18 in favour of manual `cluster-join` and `cluster-detach`.
+memory and cache controls.
 
 </Warning>
 
@@ -263,11 +262,7 @@ picks which one applies.
 
 ### Enforcement point one: the wired ceiling
 
-The OS wired ceiling, `iogpu.wired_limit_mb`, is a live sysctl. The former
-link-watcher mode switch was removed on 2026-10-18. Manual `cluster-join` applies
-90,000 MiB on the MacBook Pro and 102,400 MiB on the Mac Studio; `cluster-detach`
-reverses the clustered state. The rebuild gate refuses while a rank is live.
-The remaining controls on this page describe the retired `vllm-mlx` design.
+The OS wired ceiling, `iogpu.wired_limit_mb`, is a live sysctl.
 
 ### Enforcement point two: per-model load-time admission control
 
