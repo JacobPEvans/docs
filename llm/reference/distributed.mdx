@@ -11,7 +11,7 @@ pools. The machines exchange activations over a Thunderbolt link using TCP or
 the RDMA-based JACCL backend. The link does not turn their unified memory into
 one pool.
 
-The lifecycle for this fleet is operator-triggered. Cable connection alone does not join or detach the cluster. The detailed procedure remains in the private runbook.
+Connecting the cable doesn't start the cluster. Someone starts and stops it on purpose.
 
 
 ## The memory trade-off
@@ -49,25 +49,6 @@ flowchart TB
 Which parallelism mode a model supports depends on its architecture. Pipeline
 and tensor parallelism have different sharding behavior and sizing needs.
 Check the model's declared capability before choosing a mode.
-
-## Historical benchmark snapshot
-
-A prior measurement snapshot recorded the then-selected model at the following concurrency levels:
-
-| Concurrency | Aggregate tok/s | Per-stream tok/s |
-| --- | ---: | ---: |
-| 1 | 59.4 | 59.4 |
-| 2 | 109.7 | 54.8 |
-| 4 | 175.8 | 44.0 |
-| 8 | 232.1 | 29.0 |
-
-Those figures are historical results for the model and configuration used then. The current model selection and benchmark results are UNKNOWN on this page.
-
-## Historical record
-
-The prior automatic link watcher, retry, and recovery lifecycle was removed on
-2026-10-18 in favour of manual join and detach. Older root-cause and incident
-details are historical and belong to the private operational reference.
 
 ## Related
 
