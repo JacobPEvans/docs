@@ -137,9 +137,9 @@ AI command-line tool logs never reach syslog. Each command-line tool writes loca
 Cribl Edge tails them with file inputs and ships them as tcpjson (one port per command-line tool, 10311–10315).
 Cribl Stream then lands them in per-index HEC outputs.
 
-The same Edge also ships the **Mac firewall unified-log**. A launch daemon tails the firewall
-subsystems (app firewall, network extension, packet filter) as ndjson into a rotated file.
-A file input then forwards it over the shared S2S port with `index=firewall` stamped at the source.
+The same Edge also ships the **Mac firewall events**. It reads them from the unified log itself
+(app firewall, network extension, packet filter) and sends them over the shared S2S port
+with `index=firewall` stamped at the source.
 The pipeline replaced the retired BSD-syslogd remote forward, which could never be skew-safe. RFC3164
 carries no year and no timezone, and workstations deliberately keep local time.
 
@@ -182,12 +182,12 @@ flowchart LR
 
 ## Mac Studio LLM stack
 
-Local inference on the Mac Studio: clients hit the caddy gate on `:11434`, which fronts llama-swap,
-which spins model workers up and down. Logs and metrics from all three layers leave through the
-host's Cribl Edge on tcpjson ports 10321–10323.
+Local inference on the Mac Studio: clients reach the Caddy gate on `:11434`, which checks the bearer
+token and forwards to the oMLX server. The host's Cribl Edge sends the logs of the model servers and
+the metrics on the shared S2S port 10300, and the access log of the gate on port 10322.
 
 {/*Shape: hierarchy with telemetry exit. Boundary crossings: ≤1 per edge. */}
-{/* Ranks: ≤2 siblings. Subgraph: 5 nodes (cap). Total: 7 (≤12). Aspect: ~2:1 LR. Pass.*/}
+{/* Ranks: ≤2 siblings. Subgraph: 3 nodes. Total: 5 (≤12). Aspect: ~2:1 LR. Pass.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -202,32 +202,27 @@ flowchart LR
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
   Client((Clients))
   subgraph ms["Mac Studio"]
-  Gate{"caddy gate<br/>:11434"}
-  Swap([llama-swap])
-  W1([worker · model A])
-  W2([worker · model B])
+  Gate{"Caddy gate<br/>:11434"}
+  Server([oMLX server])
   Edge([Cribl Edge])
   end
   Stream([Cribl Stream])
 
   Client --> Gate
-  Gate --> Swap
-  Swap --> W1
-  Swap --> W2
+  Gate --> Server
   Gate -.-> Edge
-  W1 -.-> Edge
-  W2 -.-> Edge
-  Edge -->|tcpjson 10321–10323| Stream
+  Server -.-> Edge
+  Edge -->|tcpjson 10300, 10322| Stream
 
   class Client external
   class Gate gate
-  class W1,W2 ai
-  class Swap,Edge,Stream hop
+  class Server ai
+  class Edge,Stream hop
 
   click Stream "/observability/monitoring-agents" "Every collector and where it runs"
 
-  linkStyle 0,1,2,3 stroke:#4FB3A9,stroke-width:2px;
-  linkStyle 4,5,6,7 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
+  linkStyle 0,1 stroke:#4FB3A9,stroke-width:2px;
+  linkStyle 2,3,4 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
 ```
 
 ## OTLP fan-out
