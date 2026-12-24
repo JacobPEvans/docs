@@ -1,15 +1,15 @@
 ---
 title: "Cloud pipelines"
-description: "Event-triggered GitHub Actions workflows create ready pull requests; repository checks govern how they merge."
+description: "Event-triggered GitHub Actions workflows review and repair pull requests; repository checks govern how they merge."
 page_type: "overview"
 ---
 {/* projected from the authoring site; do not edit here */}
-Event in (`issues.opened`, `pull_request`). PR out. Jobs use GitHub-hosted or RunsOn runners and the AI-bot App identity.
+Jobs use GitHub-hosted or RunsOn runners.
 
-GitHub Actions handle event-driven automation. An issue or pull request triggers
+GitHub Actions handle event-driven automation. A pull request or a failed check starts
 a reusable workflow in [`JacobPEvans/.github-ai`](/cicd/apps/ai-workflows).
-The issue resolver opens a ready pull request under [PR conventions](/cicd/reference/pr-conventions);
-checks and merge follow [CI/CD policy](/cicd/reference/policy).
+Checks and merge follow [CI/CD policy](/cicd/reference/policy). Tasks become pull requests through
+[From task to pull request](/agents/reference/issue-to-pr-overview).
 
 The cron-driven sibling (work that runs on a schedule rather than in response to an event) is documented under [Scheduled routines](/agents/apps/scheduled-routines).
 
@@ -26,8 +26,8 @@ flowchart TB
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  E1([issues.opened]) --> W1([issue-resolver.yml]) --> O1([Ready PR])
-  E3([pull_request]) --> W3([code-simplifier.yml]) --> O3([Review comments])
+  E1([pull_request]) --> W1([_ai-merge-gate.yml]) --> O1([Review and one check])
+  E3([failed CI Gate]) --> W3([cc-ci-fix.yml]) --> O3([Fix commit])
 
   classDef evt fill:#102937,stroke:#E06B4A,stroke-width:2px,color:#F4EFE6;
   classDef wf  fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
@@ -42,8 +42,9 @@ flowchart TB
 
 | Trigger | Reusable workflow | Outcome |
 | --- | --- | --- |
-| `issues.opened` (label: `agentic-implement`) | `issue-resolver.yml` | Ready pull request implementing the issue |
-| `pull_request` opened or `synchronize` | `code-simplifier.yml` | Review comments when ready |
+| `pull_request` opened or updated | `_ai-merge-gate.yml` | Reviews and one required check |
+| Failed `CI Gate` on a pull request | `cc-ci-fix.yml` | A signed commit that fixes the failure |
+| Push to the base branch | `pr-reconcile.yml` | Open pull requests updated; conflicts labelled and repaired |
 
 CI failure classification and repair paths live in CI resolver.
 
@@ -63,15 +64,15 @@ CI failure classification and repair paths live in CI resolver.
   The cron-driven sibling. Org-wide, no per-repo wiring.
 </Card>
 <Card
-  title="Issue to PR pipeline"
+  title="From task to pull request"
   icon="diagram-project"
-  href="/cicd/apps/issue-to-pr-pipeline">
-  The end-to-end flow on `JacobPEvans/docs`, step by step.
+  href="/agents/reference/issue-to-pr-overview">
+  How a task becomes a pull request.
 </Card>
 <Card
   title="Git signing"
   icon="signature"
   href="/cicd/reference/git-signing">
-  How AI-authored commits land verified under the `JacobPEvans-claude[bot]` identity.
+  How commits of automated jobs are signed.
 </Card>
 </CardGroup>

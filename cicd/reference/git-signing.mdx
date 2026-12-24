@@ -52,7 +52,8 @@ only ways to land a commit that satisfies the ruleset.
 | --- | --- | --- | --- |
 | Local Mac | `JacobPEvans` | local user | GPG (key `31652F22BF6AC286`); nix-home reads identity from a gitignored local file |
 | GitHub Actions: fixed-logic workflows (snake, `3d-contrib`, `peter-evans/create-pull-request`, release-please) | `JacobPEvans-github-actions[bot]` | default `GITHUB_TOKEN` | web-flow via the action's Contents API call |
-| AI workflows and native cloud routines | App identity | `github_token` | Contents API with `use_commit_signing: true` |
+| Repair jobs of the shared AI workflows | `jacobpevans-openhands[bot]` | App token from the secret store | [Commits through the GitHub API](#repair-job-commits) |
+| Native cloud routines and `claude-code-action` | App identity | `github_token` | Contents API with `use_commit_signing: true` |
 | GitHub bots (Renovate, release-please releases, dependabot) | the bot's GitHub identity | managed by GitHub | web-flow |
 
 Verification for any commit:
@@ -64,17 +65,19 @@ gh api repos/<owner>/<repo>/commits/<sha> \
 
 Expect `verified: true`, `reason: "valid"`, and the `login` from the preceding table.
 
-## AI workflow App-token pattern
+## Repair job commits
+
+GitHub signs a commit that an App creates through the API and that names no other author. It signs none that the App pushes
+with git. So the repair job commits locally, and
+[`publish.sh`](https://github.com/JacobPEvans/.github-ai/blob/main/.github/scripts/openhands-pr-fix/publish.sh) creates each commit
+again through the API with the same files, message and parents. Then it moves the branch forward without force. It stops when
+the branch has commits that are missing locally.
+
+## `claude-code-action` pattern
 
 The action's `use_commit_signing: true` sends edits through the Contents API, which
-web-flow-signs every commit and attributes it to whichever bot owns the token.
-
-The workflow reads `AI_PROVIDER`, `AI_TOKEN`, `AI_BASE_URL`, `AI_MODEL_CODE`,
-`AI_MODEL`, `GH_APP_CLAUDE_BOT_ID`, and `GH_APP_CLAUDE_BOT_PRIVATE_KEY`.
-
-The AI never constructs Contents API payloads itself. It edits files locally inside the workflow.
-`claude-code-action@v1` translates those edits into Contents API calls on commit. AI workflows enjoy
-normal file-editing ergonomics without losing signed-commit attribution.
+web-flow-signs every commit and attributes it to whichever bot owns the token. The model edits files in the workspace and
+never builds an API request itself.
 
 ## Fixed-logic GHA pattern
 
@@ -88,7 +91,8 @@ runner-side `git commit`.
 | Release commits (release-please) | `googleapis/release-please-action@v5` | Native web-flow signing |
 | Built-in commit modes | for example, `lowlighter/metrics` with `output_action: commit` | Action handles signing itself |
 
-Never build a custom Contents-API or Git-Data-API helper for content the runner can hand off to a trusted action.
+Never build a custom Contents-API or Git-Data-API helper for content the runner can hand off to a trusted action. The repair
+job is the one exception: it must keep merge commits and their parents, which no action does.
 
 ## Adding a new context
 
@@ -107,10 +111,7 @@ Single source of truth. Link from other repos rather than duplicating prose.
 - Architecture: this page
 - Operator setup for cloud routines: `docs/CLOUD_ROUTINES_AUTH.md` in [`jpe-claude/claude-code-routines`](https://github.com/jpe-claude/claude-code-routines)
 - Local Mac identity values: a gitignored local file outside the repo, read by nix-home
-- AI-action App-token pattern: the reusable workflows in
-  [`JacobPEvans/.github-ai/.github/workflows/`](https://github.com/JacobPEvans/.github-ai/tree/main/.github/workflows)
-  (issue-resolver, ci-fix, code-simplifier, post-merge-tests, post-merge-docs-review,
-  final-pr-review)
+- Repair jobs: [`openhands-pr-fix.yml`](https://github.com/JacobPEvans/.github-ai/blob/main/.github/workflows/openhands-pr-fix.yml)
 - Native cloud-routine pattern:
   [`JacobPEvans/claude-code-routines/.github/workflows/issue-solver.yml`](https://github.com/jpe-claude/claude-code-routines/blob/main/.github/workflows/issue-solver.yml)
 

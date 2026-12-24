@@ -1,67 +1,83 @@
 ---
 title: "AI workflows"
-description: "Reusable GitHub Actions workflows that turn issues into ready PRs and gate merges with pinned catalog prompts."
+description: "Reusable GitHub Actions workflows that review, repair and gate pull requests with pinned catalog prompts."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
-One repo of reusable workflows. Consumer repos write thin callers, choose Claude or Codex once, and receive workflow updates through reviewed pull requests.
+One repo of reusable workflows. Consumer repos write thin callers and receive workflow updates through a floating major tag.
 
 [`JacobPEvans/.github-ai`](https://github.com/JacobPEvans/.github-ai) ships reusable GitHub Actions workflows (`on: workflow_call:`). The workflow
 orchestration, provider routing, and rate guards live there. Prompt text comes from the pinned
 [Prompt catalog](/agents/apps/ai-llm-prompts). Consumers declare triggers and permissions.
 
-## Event-triggered workflows
+The tables show the workflows that review, repair and report. Work starts from a task, not from a GitHub issue; see
+[From task to pull request](/agents/reference/issue-to-pr-overview).
 
-These run on GitHub events. Wire one caller per workflow you want.
+## Review and merge
 
-| Workflow | Trigger | What it does |
-| --- | --- | --- |
-| `issue-triage.yml` | `issues: [opened]` | Categorizes, deduplicates, labels new issues |
-| `issue-resolver.yml` | `issues: [opened]` | Creates a ready pull request for well-scoped issues not excluded by labels; merge handling follows [PR conventions](/cicd/reference/pr-conventions) |
-| `project-router.yml` | `issues/pull_request: [opened, labeled]` | Routes items to GitHub Projects with smart field assignment |
-| `post-merge-docs-review.yml` | `push: [main]` → dispatch | After merge, audits docs touched by the commit, creates fix PRs |
-| `post-merge-tests.yml` | `push: [main]` → dispatch | After merge, analyzes the code changes and drafts targeted tests |
-| `issue-linker.yml` | `pull_request: [opened, closed]` | Links open issues to PRs on open; closes resolved issues on merge |
-| `notify-ai-pr.yml` | `pull_request: [opened]` from a bot | Slack notification when an AI-authored PR opens |
+| Workflow | What it does |
+| --- | --- |
+| `_ai-merge-gate.yml`, `_ai-merge-gate-oidc.yml` | Run the required reviews and report one check. See AI merge gate |
+| `openhands-review.yml` | Reviews a pull request and leaves line comments. See OpenHands pull request automation |
+| `verdict.yml` | Reports the merge verdict of the review as a check |
+| `policy-gate.yml` | Scores the diff against one policy at a time |
+| `pr-agent.yml` | Runs the review, improve and describe tools of PR-Agent |
+| `cc-dep-review.yml` | Reviews dependency updates for supply-chain risks |
+| `pr-size-gate.yml` | Fails a new pull request that changes more than 1,000 lines; deleted files do not count |
+| `scope-classify.yml` | Tells the CI gate which checks a change needs |
+| `workflow-baseline.yml` | Fails when a workflow breaks the shared baseline |
+| `learning-gate.yml` | Checks a new lesson against its recorded examples |
 
+## Repair
+
+| Workflow | What it does |
+| --- | --- |
+| `openhands-pr-fix.yml` | Makes one pull request mergeable: conflicts, failed checks and review comments |
+| `cc-ci-fix.yml`, `cc-ci-fix-oidc.yml`, `cc-conflict-fix.yml`, `cc-pr-review-responder.yml`, `suite-ci.yml` | Entry points that call `openhands-pr-fix.yml` for one kind of problem |
+| `pr-reconcile.yml` | Updates branches, labels conflicts and starts a repair, without a model |
+| `thread-triage.yml` | Sorts the open review threads with a small model |
+| `review-thread-resolver.yml` | Resolves threads of review bots that a later commit settled |
+
+A repair job writes only as the GitHub App `jacobpevans-openhands`, with a token from the secret store. It creates its
+commits through the GitHub API, so [GitHub signs them](/cicd/reference/git-signing). Review jobs write as `github-actions`.
 CI failure classification and repair paths live in CI resolver.
 
-## Scheduled workflows
+## After merge and on a schedule
 
-These run on cron, typically called with `schedule:` and a manual `workflow_dispatch:`.
-
-| Workflow | Default schedule | What it does |
-| --- | --- | --- |
-| `code-simplifier.yml` | Daily 04:00 UTC | DRY enforcement, dead code removal, opens ready PRs |
-| `best-practices.yml` | Weekly Wed 03:00 UTC | Audit creating actionable recommendations |
-| `next-steps.yml` | Daily 05:00 UTC | Analyzes merge momentum, suggests next logical action |
-| `issue-sweeper.yml` | Weekly Mon 06:00 UTC | Scans open issues, comments on progress, closes resolved |
-| `issue-hygiene.yml` | Weekly Mon 07:00 UTC | Detects duplicates, links merged PRs, flags stale issues |
-| `repo-orchestrator.yml` | `workflow_dispatch` | Multi-repo hub-and-spoke dispatcher for ad-hoc operations |
+| Workflow | What it does |
+| --- | --- |
+| `cc-release-notes.yml` | Writes the summary of a release pull request |
+| `docs-drift.yml` | Compares a merged change with the documentation |
+| `repo-hygiene-digest.yml` | Reports the state of branches, pull requests and promotions each night |
+| `github-event-forwarder.yml` | Forwards repository events to a webhook |
 
 ## How a reusable caller looks
 
-A reusable-workflow caller is the smallest YAML that declares a trigger, sets permissions, and forwards to the upstream:
+A caller declares a trigger, sets permissions, and forwards to the shared workflow:
 
 ```yaml
-name: Issue Triage
+name: CI Fix
 on:
-  issues:
-    types: [opened]
+  workflow_run:
+    workflows: ["CI Gate"]
+    types: [completed]
 permissions:
   contents: read
   id-token: write
-  issues: write
 jobs:
-  run:
-    uses: JacobPEvans/.github-ai/.github/workflows/issue-triage.yml@v1
-    secrets: inherit
+  fix:
+    if: github.event.workflow_run.conclusion == 'failure'
+    uses: JacobPEvans/.github-ai/.github/workflows/cc-ci-fix.yml@v4
+    with:
+      runner_label: review
+    secrets:
+      LLM_ROUTER_BASE_URL: ${{ secrets.LLM_ROUTER_BASE_URL }}
+      LLM_ROUTER_API_KEY: ${{ secrets.LLM_ROUTER_API_KEY }}
+      OPENBAO_ADDR: ${{ secrets.OPENBAO_ADDR }}
 ```
 
-Permission shape varies per workflow. `issue-resolver` needs `pull-requests: write`, and
-`post-merge-*` needs `actions: write` for the re-dispatch. The [canonical caller
-templates](https://github.com/JacobPEvans/.github-ai/blob/main/docs/GETTING_STARTED.md) list the exact
-permission block for each.
+Permissions differ per workflow. The [example callers](https://github.com/JacobPEvans/.github-ai/tree/main/examples)
+show the exact block for each.
 
 ## How prompts are loaded
 
@@ -75,33 +91,22 @@ Shared workflow dependency pins and Renovate policy live in [Dependency automati
 
 ## Authentication
 
-The `GH_ACTION_AI_AGENT=claude|codex` variable selects the agent for reusable
-`.yml` workflows. Its default is `claude`, so existing callers keep that
-behavior. Set it to `codex` at the organization, repository, or environment
-level to switch every inherited workflow.
+Every model call goes to the model router. A workflow never holds a key of a model provider.
 
 | Name | Kind | Purpose |
 | --- | --- | --- |
-| `GH_ACTION_AI_AGENT` | Variable | `claude` or `codex`. Defaults to `claude`. |
-| `GH_ACTION_AI_API_KEY` | Secret | Anthropic API key used when the selector is `claude`. |
-| `OPENAI_API_KEY` | Secret | OpenAI API key used when the selector is `codex`. |
-| `GH_ACTION_AI_BASE_URL` | Variable | Optional Claude-compatible endpoint. Leave empty for direct Anthropic. |
-| `GH_ACTION_AI_MODEL` | Variable | Optional global Claude model default. |
-| `GH_ACTION_AI_MODEL_CODE` | Variable | Optional Claude code tier. Falls back to `GH_ACTION_AI_MODEL`. |
-| `GH_ACTION_AI_MODEL_ISSUES` | Variable | Optional Claude issue tier. Falls back to `GH_ACTION_AI_MODEL`. |
-| `GH_ACTION_AI_MODEL_PLAN` | Variable | Optional Claude planning tier. Falls back to `GH_ACTION_AI_MODEL`. |
-| `GH_ACTION_AI_CODEX_RESPONSES_API_ENDPOINT` | Variable | Optional Codex Responses API endpoint. |
-| `GH_ACTION_AI_CODEX_MODEL` | Variable | Optional Codex model override. |
-| `GH_ACTION_AI_CODEX_EFFORT` | Variable | Optional Codex reasoning-effort override. |
-| `GH_ACTION_AI_CODEX_VERSION` | Variable | Optional Codex command-line tool version override. |
+| `LLM_ROUTER_BASE_URL` | Secret | Base URL of the router, ending in `/v1` |
+| `LLM_ROUTER_API_KEY` | Secret | Router key for CI |
+| `OPENBAO_ADDR` | Secret | Address of the secret store, where a repair job gets its short-lived GitHub token |
+| `GH_ACTION_AI_AGENT` | Variable | `claude` or `codex` for the workflows that run a command-line agent. Defaults to `claude` |
 
 > **OAuth tokens are prohibited in unattended CI.** A Claude Code subscription token
 > (`CLAUDE_CODE_OAUTH_TOKEN`) in GitHub Actions violates the
 > [Claude Code Terms of Service](https://www.anthropic.com/legal/terms).
 > It can lead to an account ban. Reserve subscription tokens for interactive
-> sessions. Use the standard `GH_ACTION_AI_API_KEY` for programmatic access.
+> sessions.
 
-Provider details and model configuration live in [AUTHENTICATION.md](https://github.com/JacobPEvans/.github-ai/blob/main/docs/AUTHENTICATION.md).
+Model roles and variables are listed in [AUTHENTICATION.md](https://github.com/JacobPEvans/.github-ai/blob/main/docs/AUTHENTICATION.md).
 
 ## Security boundary
 
@@ -142,15 +147,9 @@ selector does not change GitHub permissions.
   Versioned prompts and consumer pins.
 </Card>
 <Card
-  title="Verification"
-  icon="check-double"
-  href="https://github.com/JacobPEvans/.github-ai/blob/main/docs/VERIFICATION.md">
-  End-to-end workflow verification.
-</Card>
-<Card
-  title="Issue → PR pipeline on this repo"
+  title="From task to pull request"
   icon="route"
-  href="/cicd/apps/issue-to-pr-pipeline">
-  Current issue-to-PR callers.
+  href="/agents/reference/issue-to-pr-overview">
+  How a task becomes a pull request.
 </Card>
 </CardGroup>

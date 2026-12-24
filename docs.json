@@ -274,7 +274,11 @@
     },
     {
       "source": "/automation/issue-to-pr-pipeline",
-      "destination": "/cicd/apps/issue-to-pr-pipeline"
+      "destination": "/agents/reference/issue-to-pr-overview"
+    },
+    {
+      "source": "/cicd/apps/issue-to-pr-pipeline",
+      "destination": "/agents/reference/issue-to-pr-overview"
     },
     {
       "source": "/automation/overview",
@@ -851,7 +855,6 @@
                 ]
               },
               "agents/reference/issue-to-pr-overview",
-              "cicd/apps/issue-to-pr-pipeline",
               {
                 "group": "Cloud pipelines",
                 "pages": [

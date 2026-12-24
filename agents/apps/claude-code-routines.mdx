@@ -104,12 +104,12 @@ When Anthropic fixes the OAuth token to carry org UUID, the workflow can be rest
 
 | If you want… | Use… |
 | --- | --- |
-| A ready PR within minutes of opening an issue | `ai-workflows/issue-resolver.yml` event-triggered caller |
-| A daily sweep that catches issues the event flow missed | `claude-code-routines` Issue Solver |
+| A pull request for a planned task | Development jobs on local models |
+| A daily sweep over open issues | `claude-code-routines` Issue Solver |
 | To audit health across the whole org | `claude-code-routines` Sentinel + Weekly Scorecard |
 | To fix CI failure on a PR you're iterating on right now | `/ship` from a local Claude Code session |
 
-The two systems are complementary. ai-workflows handles the per-event reaction, and claude-code-routines handles the org-wide sweep.
+The two systems are complementary. ai-workflows reviews and repairs pull requests, and claude-code-routines handles the org-wide sweep.
 
 ## Where to go next
 
@@ -133,9 +133,9 @@ The two systems are complementary. ai-workflows handles the per-event reaction, 
   The event-driven half of the same ecosystem.
 </Card>
 <Card
-  title="Issue → PR pipeline"
+  title="From task to pull request"
   icon="route"
-  href="/cicd/apps/issue-to-pr-pipeline">
-  The per-repo cloud flow that runs in parallel.
+  href="/agents/reference/issue-to-pr-overview">
+  How a task becomes a merged pull request.
 </Card>
 </CardGroup>

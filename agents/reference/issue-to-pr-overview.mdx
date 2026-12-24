@@ -1,14 +1,14 @@
 ---
 title: "Automation"
-description: "How an issue becomes a merged PR with minimal human input: ai-workflows in the cloud, claude-code-routines on cron, claude-code-plugins on the laptop."
+description: "How a task becomes a merged pull request: local models plan and write it, GitHub Actions review and repair it, routines and skills support it."
 page_type: "overview"
 ---
 {/* projected from the authoring site; do not edit here */}
-File an issue. The issue resolver opens a ready pull request when it can implement the issue.
+File a task. Local models plan it, write it and open a pull request. GitHub Actions review the pull request and
+repair it until the required checks pass.
 
-This is the **issue → mergeable PR** pipeline. Three repos collaborate: `ai-workflows` runs on
-GitHub Actions per consumer repo, `claude-code-routines` runs on Anthropic's cloud cron,
-`claude-code-plugins` is the local Claude Code escape hatch.
+Three repos support this path: `ai-workflows` runs on GitHub Actions per consumer repo,
+`claude-code-routines` runs on Anthropic's cloud cron, and `claude-code-plugins` is the local Claude Code escape hatch.
 
 ## The end-to-end shape
 
@@ -26,10 +26,10 @@ flowchart LR
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  I([Issue])
-  T([AI triage])
+  I([Task])
+  T([Plan and write])
   D([Ready PR])
-  L([CI and review loop])
+  L([CI, review and repair])
   G{Final gate}
   M([Merged])
 
@@ -50,7 +50,7 @@ merge flow, and [CI/CD policy](/cicd/reference/policy) owns check placement.
 
 | Layer | Where it lives | When it runs | What it owns |
 | --- | --- | --- | --- |
-| [Cloud pipelines](/cicd/reference/cloud-pipelines) | GitHub Actions (per consumer repo) | Event-triggered (issues and PRs) | Triage, ready pull requests, project routing |
+| [Cloud pipelines](/cicd/reference/cloud-pipelines) | GitHub Actions (per consumer repo) | Event-triggered (pull requests and failed checks) | Review, repair, one merge check |
 | [Scheduled routines](/agents/apps/scheduled-routines) | Anthropic cloud cron | Scheduled (cron 2×/day to weekly) | Org-wide maintenance: daily polish, issue solver, sentinel audit, weekly scorecard |
 | [Skills](/agents/apps/skills) | Your laptop | Interactive (`/ship` from any Claude Code session) | The local escape hatch: finalize a PR you're iterating on |
 
@@ -61,12 +61,6 @@ OpenHands pull request automation.
 ## Where to go next
 
 <CardGroup>
-<Card
-  title="Issue → PR pipeline"
-  icon="route"
-  href="/cicd/apps/issue-to-pr-pipeline">
-  The cloud flow on a target repo. Which trigger fires which file, and which checks govern merge.
-</Card>
 <Card
   title="Cloud pipelines"
   icon="github"
