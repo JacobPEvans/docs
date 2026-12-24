@@ -101,7 +101,7 @@ tree: [LXC vs Docker](/proxmox/decisions/lxc-vs-docker).
 
 ## What runs where
 
-Most workloads run as LXC on the Proxmox cluster, including HAProxy, Cribl Edge, Home Assistant, and Qdrant.
+Most workloads run as LXC on the Proxmox cluster, including HAProxy, Cribl Edge, and Qdrant.
 Splunk Enterprise gets a bare-metal-ish VM for network volume. Docker runs on shared Docker hosts.
 Some older guests still run Docker inside an LXC, and moving them is planned. Local LLM inference runs bare-metal on NixOS to dodge passthrough overhead. Full
 per-workload inventory: [Infrastructure overview](/cicd/reference/iac-overview).

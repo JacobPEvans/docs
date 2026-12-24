@@ -171,11 +171,10 @@ OpenTofu builds VMs and LXCs (coral). Ansible takes the inventory and configures
 | HAProxy | LXC | Lightweight, native systemd unit |
 | Cribl Edge | LXC | Native package, network-heavy |
 | Splunk Enterprise | Bare-metal-ish VM | Vendor-only Docker option ruled out for network volume |
-| Home Assistant | LXC | Native install via supervised path |
 | Self-hosted Netflix | LXC chain on a dedicated VLAN | Governed by the same UniFi policy + Proxmox placement patterns as the rest of the homelab |
 | docker-host | VM | Isolated landing pad for vendor Docker images |
 | GitHub Actions runners | Docker on docker-host VM + dedicated runner on LLM box | Ephemeral per-job; see runner fleets for current routing |
-| Qdrant (vector DB) | LXC (nesting) | Vendor Docker image, lightweight, RAG workload |
+| Qdrant (vector DB) | LXC (nesting) | Vendor Docker image, lightweight, RAG workload; nesting keeps it on LXC's network |
 | Local LLM inference | Bare-metal NixOS | GPU-bound; kept off Proxmox to avoid passthrough overhead and to run whatever OS gives the fastest ROCm path |
 
 ## Deployment philosophy
