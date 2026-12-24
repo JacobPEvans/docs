@@ -690,7 +690,11 @@
     },
     {
       "source": "/tools/automation",
-      "destination": "/about/docs/docs-automation"
+      "destination": "/about/docs/generated-projection"
+    },
+    {
+      "source": "/about/docs/docs-automation",
+      "destination": "/about/docs/generated-projection"
     },
     {
       "source": "/tools/bifrost",
@@ -880,7 +884,6 @@
             "pages": [
               "llm/apps/bifrost",
               "llm/apps/mlx-benchmarks",
-              "about/docs/docs-automation",
               "cicd/reference/tools"
             ]
           },

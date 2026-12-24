@@ -126,9 +126,8 @@ AI-side logs skip syslog entirely. Cribl Edge tails the local log files and ship
 | 10321–10323 | Local LLM stack logs (gate, router, workers) |
 | 10331 | Audit log |
 
-The Mac firewall leg tails the unified log (app firewall, network
-extension, packet filter subsystems) as ndjson via a launch daemon. The
-local Edge ships it with `index=firewall` stamped at the source. Unified-log
+The local Edge reads the Mac firewall events from the unified log itself (app firewall, network
+extension, packet filter). It ships them with `index=firewall` stamped at the source. Unified-log
 timestamps carry a UTC offset, so a local-time workstation stays skew-safe.
 
 Edge-to-Stream relay traffic itself rides Cribl S2S tcpjson on the dedicated `cribl_s2s` service port from the same pipeline constants.
