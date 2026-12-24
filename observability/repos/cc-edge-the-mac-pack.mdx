@@ -25,10 +25,9 @@ The pack uses only native Cribl Sources. Sources that run macOS commands live in
 
 ## Where it runs
 
-The pack targets a **native macOS Cribl Edge install**, managed declaratively by nix-darwin. Three install constraints from this homelab's posture:
+The pack targets a **native macOS Cribl Edge install**, managed declaratively by nix-darwin. Two install constraints from this homelab's posture:
 
 - The Edge install must be native to the Mac. The packs read Apple's unified logs and run macOS commands, and neither works from a Linux container.
-- The Mac runs Cribl Edge directly, not through OrbStack. The K8s cluster runs unrelated Cribl Edge instances for different workloads, and this pack does not target them.
 - Each Mac's Edge runs **standalone**. No Cribl Leader manages it, and enrolling Macs in a
   hosted-service fleet is **explicitly forbidden**. Configuration uses GitOps. The nix-darwin host
   config pins each pack by checksum. Updating a pack means changing its checksum and rebuilding. A Leader
@@ -82,12 +81,6 @@ This page documents how the Mac Pack is deployed in this homelab. The pack itsel
 ## Related repos
 
 <CardGroup>
-<Card
-  title="orbstack-kubernetes"
-  icon="cube"
-  href="/observability/apps/orbstack-kubernetes">
-  The K8s cluster — runs unrelated Cribl Edge instances. This pack does not target that cluster.
-</Card>
 <Card
   title="Monitoring agents"
   icon="chart-line"

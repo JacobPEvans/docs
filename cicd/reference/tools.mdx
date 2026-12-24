@@ -14,7 +14,7 @@ repos from having to solve it themselves.
 
 ## By purpose
 
-{/*Shape: one hub fanning to 4 purpose categories. Nodes: 5. Aspect: ~2:1 TB. Pass.*/}
+{/*Shape: one hub fanning to 3 purpose categories. Nodes: 4. Aspect: ~2:1 TB. Pass.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -29,12 +29,10 @@ flowchart TB
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
   Tools([Tools])
   Dev([Local dev])
-  K8s([Local Kubernetes])
   Bench([LLM benchmarking])
   Ops([Secrets and docs ops])
 
   Tools --> Dev
-  Tools --> K8s
   Tools --> Bench
   Tools --> Ops
 
@@ -42,7 +40,7 @@ flowchart TB
   classDef leaf fill:#102937,stroke:#4FB3A9,stroke-width:2px,color:#F4EFE6;
 
   class Tools hub
-  class Dev,K8s,Bench,Ops leaf
+  class Dev,Bench,Ops leaf
 ```
 
 <CardGroup>
@@ -51,12 +49,6 @@ flowchart TB
   icon="laptop-code"
   href="https://github.com/JacobPEvans/python-template">
   `python-template` — pytest + pre-commit + coverage starter. `gh repo create --template` and go.
-</Card>
-<Card
-  title="Local Kubernetes"
-  icon="dharmachakra"
-  href="https://github.com/dryvist/orbstack-kubernetes">
-  `orbstack-kubernetes` — K8s on OrbStack with OTEL + Cribl pre-wired. Dev-loop K8s without a cloud bill.
 </Card>
 <Card
   title="Local LLM benchmarking"

@@ -486,7 +486,11 @@
     },
     {
       "source": "/infrastructure/kubernetes-overview",
-      "destination": "/observability/apps/kubernetes-overview"
+      "destination": "/observability/reference/collectors"
+    },
+    {
+      "source": "/observability/apps/kubernetes-overview",
+      "destination": "/observability/reference/collectors"
     },
     {
       "source": "/infrastructure/legacy-bmc-tactics",
@@ -526,7 +530,11 @@
     },
     {
       "source": "/infrastructure/repos/orbstack-kubernetes",
-      "destination": "/observability/apps/orbstack-kubernetes"
+      "destination": "/observability/reference/collectors"
+    },
+    {
+      "source": "/observability/apps/orbstack-kubernetes",
+      "destination": "/observability/reference/collectors"
     },
     {
       "source": "/infrastructure/repos/tofu-github",
@@ -772,7 +780,6 @@
                   "cicd/apps/ansible-proxmox-apps",
                   "cicd/apps/tofu-github",
                   "networking/apps/tofu-unifi",
-                  "observability/apps/orbstack-kubernetes",
                   "proxmox/apps/ansible-proxmox",
                   "proxmox/apps/tofu-proxmox"
                 ]
@@ -807,7 +814,6 @@
                   "networking/reference/dns-architecture",
                   "networking/reference/vmid-network-tiers",
                   "networking/reference/vpn-egress-failover",
-                  "observability/apps/kubernetes-overview",
                   "proxmox/decisions/lxc-vs-docker",
                   "proxmox/how-to/legacy-bmc-tactics",
                   "proxmox/how-to/packer-windows-traps",

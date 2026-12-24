@@ -1,17 +1,16 @@
 ---
 title: "Monitoring agents"
-description: "The cross-stack map of every collector: homelab and macOS Cribl Edge, the OrbStack cluster, OTel and REST collectors."
+description: "The cross-stack map of every collector: homelab Cribl Edge and Stream, macOS Cribl Edge, and the Proxmox host collectors."
 page_type: "explanation"
 ---
 {/* projected from the authoring site; do not edit here */}
 One picture: every collector, what it collects, where it runs, what it forwards to.
 
-The monitoring stack runs across four hosts. These are the homelab Proxmox cluster, the macOS workstation, the
-OrbStack K8s cluster on that workstation, and the
+The monitoring stack runs in three places: the homelab Proxmox cluster, the Macs, and the
 AWS-side Splunk install. Each tier picks the lowest-overhead path the host OS supports natively.
 This page maps every collector to a host and a destination.
 
-{/*Shape: parallel convergence. Two host subgraphs; homelab trace routes split to Langfuse and Phoenix; Splunk is the failover source. 9 nodes, ≤1 boundary per edge.*/}
+{/*Shape: parallel convergence. Two host subgraphs; homelab trace routes split to Langfuse and Phoenix; Splunk is the failover source. 7 nodes, ≤1 boundary per edge.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -31,8 +30,6 @@ flowchart LR
   end
   subgraph mac["macOS workstation"]
   mEdge(["Native Cribl Edge"])
-  oEdge(["OrbStack Edge + OTel"])
-  oStream(["OrbStack Cribl Stream"])
   end
   awsdr[("Splunk DR · AWS")]
   langfuse([Langfuse<br/>traces])
@@ -40,21 +37,19 @@ flowchart LR
 
   hEdge --> hStream
   mEdge --> hStream
-  oEdge --> oStream
   hStream -->|supported logs + metrics| splunk
-  oStream --> splunk
   hStream -->|traces| langfuse
   hStream -->|traces| phoenix
   splunk -.failover.-> awsdr
 
-  class hEdge,mEdge,oEdge src
-  class hStream,oStream hop
+  class hEdge,mEdge src
+  class hStream hop
   class splunk,langfuse,phoenix sink
   class awsdr external
 
-  linkStyle 0,1,2,3,4 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
-  linkStyle 5,6 stroke:#4FB3A9,stroke-width:2px;
-  linkStyle 7 stroke:#E6B35A,stroke-width:1.5px,stroke-dasharray:2 4;
+  linkStyle 0,1,2 stroke:#E06B4A,stroke-width:2px,stroke-dasharray:4 3;
+  linkStyle 3,4 stroke:#4FB3A9,stroke-width:2px;
+  linkStyle 5 stroke:#E6B35A,stroke-width:1.5px,stroke-dasharray:2 4;
 ```
 
 
@@ -68,12 +63,8 @@ The AWS tier is one routing-rule flip away. Detail per collector below.
 | Collector | Where it runs | What it collects | Forwards to |
 | --- | --- | --- | --- |
 | `cribl-edge` (homelab) | LXC on Proxmox, deployed by Ansible | HAProxy syslog/NetFlow, host telemetry from Proxmox guests | `cribl-stream` (homelab) |
-| `cribl-stream` (homelab) | LXC on Proxmox, deployed by Ansible | Edge events, volume reduction, routing | Supported logs and metrics to Splunk; AI traces to Langfuse and Phoenix (merged, not yet deployed) |
+| `cribl-stream` (homelab) | LXC on Proxmox, deployed by Ansible | Edge events and OTLP from the AI command-line tools; volume reduction, routing | Supported logs and metrics to Splunk; AI traces to Langfuse and Phoenix (merged, not yet deployed) |
 | `cribl-edge` (Mac native) | Native macOS Cribl Edge, **standalone**. It uses nix-darwin GitOps, with no Leader, no hosted-service fleet enrollment | macOS unified logs, log files, battery, thermal, GPU and power readings via the Mac Pack and its extensions; system metrics, WindowServer monitor samples and capture summaries; AI command-line tools / LLM stack / audit log files | `cribl-stream` (homelab), tcpjson over Cribl S2S |
-| `cribl-edge-standalone` (OrbStack) | StatefulSet in the OrbStack cluster's `monitoring` namespace | AI tool telemetry: Claude Code (OTLP), Gemini Antigravity, VS Code | `cribl-stream-standalone` (OrbStack) |
-| `cribl-edge-managed` (OrbStack) | StatefulSet in the OrbStack cluster | Subset of telemetry tagged for Cribl's hosted service | Cribl's hosted service |
-| `cribl-stream-standalone` (OrbStack) | StatefulSet in the OrbStack cluster | Edge events + REST poll from `cc-stream-github-copilot-rest-io` | Splunk HEC |
-| `otel-collector` (OrbStack) | StatefulSet in the OrbStack cluster | OTLP from Claude Code SDK, any in-cluster OTLP source | `cribl-stream-standalone` (OrbStack) |
 
 
 
@@ -83,8 +74,7 @@ The AWS tier is one routing-rule flip away. Detail per collector below.
 Standard Edge events go to Stream for routing to Splunk. Homelab AI traces take
 separate Cribl routes to Langfuse and Phoenix (merged, not yet deployed), and
 one to the Splunk index `otel_traces`.
-On OrbStack, network policies lock Edge egress to Stream on the HEC port only.
-For other homelab Edge events, the single Stream tier remains the Splunk egress;
+For all other Edge events, the single Stream tier is the only Splunk egress;
 firewall rules reinforce that path.
 
 
@@ -96,20 +86,17 @@ For the routed Edge-to-Stream path, two as-built details are:
   map](/observability/reference/telemetry-overview#syslog-intake-families).
 
 
-## Per-tool Cribl Edge packs
+## Cribl packs
 
-The AI-coding-tool packs sit on top of the OrbStack cluster's `cribl-edge-standalone`:
-
-| Pack | Collects from |
+| Collector | Packs |
 | --- | --- |
-| [`cc-edge-claude-code-otel`](https://github.com/JacobPEvans-personal/cc-edge-claude-code-otel) | Claude Code (OTEL hooks) |
-| [`cc-edge-copilot-otel`](https://github.com/JacobPEvans-personal/cc-edge-copilot-otel) | GitHub Copilot Chat (OTLP gRPC) |
-| [`cc-edge-vscode-io`](https://github.com/JacobPEvans-personal/cc-edge-vscode-io) | VS Code (logs + telemetry) |
-| [`cc-edge-gemini-antigravity-io`](https://github.com/JacobPEvans-personal/cc-edge-gemini-antigravity-io) | Gemini Antigravity |
+| Homelab Edge | [`cc-edge-copilot-otel`](https://github.com/JacobPEvans-personal/cc-edge-copilot-otel) for GitHub Copilot Chat, [`cc-edge-vscode-io`](https://github.com/JacobPEvans-personal/cc-edge-vscode-io) for VS Code |
+| Homelab Stream | [`cc-stream-github-copilot-rest-io`](https://github.com/JacobPEvans-personal/cc-stream-github-copilot-rest-io) polls the GitHub Copilot usage metrics API; more packs shape host, MLX and macOS metrics |
+| Mac Edge | Packs for macOS host data, the MLX server logs and the AI command-line tools, pinned in [`cribl-packs.nix`](https://github.com/jpe-nix/nix-darwin/blob/main/hosts/common/cribl-packs.nix) |
 
-The macOS host telemetry pack targets the **native macOS** Cribl Edge install, not the
-OrbStack-deployed one. It reads Apple's unified logs, which need host access, not a Linux
-container.
+The macOS host packs need the native install, because Apple's unified logs are not readable from a Linux container.
+REST collectors run on Stream rather than Edge because they are pull-based jobs against authenticated APIs.
+
 
 
 ## Configuration ownership
@@ -119,40 +106,9 @@ Ansible repositories carry environment wiring for the collectors and services
 on this map.
 
 
-## REST collectors
+## Silence detectors
 
-| Pack | Polls | Hosted on |
-| --- | --- | --- |
-| [`cc-stream-github-copilot-rest-io`](https://github.com/JacobPEvans-personal/cc-stream-github-copilot-rest-io) | GitHub Copilot usage metrics REST API (per-org, per-seat) | `cribl-stream-standalone` (OrbStack) |
-
-REST collectors run on Stream rather than Edge because they're pull-based jobs against authenticated
-APIs. That is closer to the routing layer's responsibility than the host-side capture layer.
-
-## OTel collectors
-
-| Collector | Where | Role |
-| --- | --- | --- |
-| `otel-collector` (OrbStack) | StatefulSet in the OrbStack cluster | OTLP gRPC/HTTP receiver, forwards to `cribl-stream-standalone` |
-
-
-Anything inside the OrbStack cluster that speaks OTLP gets pointed at the in-cluster OTel collector.
-Anything outside the cluster but on the same Mac (Claude Code, Gemini Antigravity, VS Code) talks to
-the OTel collector through the NodePort. Otherwise, it hands off to the Cribl Edge standalone pack.
-
-## Heartbeats
-
-Four [healthchecks.io](https://healthchecks.io) CronJobs run in the OrbStack `monitoring` namespace as dead-man switches:
-
-| CronJob | Pings when |
-| --- | --- |
-| `pipeline-heartbeat` | Cribl Stream is alive and routing |
-| `heartbeat-splunk` | Splunk HEC accepts the test event |
-| `heartbeat-edge` | Cribl Edge processes the test event |
-| `heartbeat-otel` | OTel collector receives a test span |
-
-A missed ping is the first signal of a broken pipeline. Every other failure mode tends to be silent.
-
-Heartbeats prove the pipeline is up; **per-index silence detectors** prove the data is flowing.
+Per-index silence detectors prove that the data is flowing.
 Every Splunk index carries an alert that fires when the index receives no events within its expected
 cadence. A dead sender, port, or token then surfaces as "index went quiet" rather than a gap
 discovered at search time.

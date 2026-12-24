@@ -89,25 +89,14 @@ its own host so its virtualized networking can't leak into the bare-metal data p
 
 [What runs where](/cicd/reference/iac-overview#what-runs-where) lists each workload, its place, and the reason.
 
-## The OrbStack split
+## Linux containers on the Macs
 
-The local Mac doesn't run LXC, since that's a Linux kernel feature. The Mac runs [OrbStack
-Kubernetes](/observability/apps/orbstack-kubernetes) for the equivalent role. It's an isolated
-control plane for the monitoring stack, and it mirrors what the homelab Edge/Stream/Splunk triad
-does on Proxmox. K8s on OrbStack is the right answer there, for the same reason LXC is the right
-answer on Proxmox. It's the lowest-overhead path that the host OS supports natively.
-
-In other words, the rule is LXC on Linux, OrbStack/K8s on macOS, and Docker only when neither host can route around the vendor.
+LXC is a Linux kernel feature, so the Macs do not have it. Their Linux containers run in Apple `container`, one small VM
+for each container.
 
 ## See also
 
 <CardGroup>
-<Card
-  title="Kubernetes overview"
-  icon="cube"
-  href="/observability/apps/kubernetes-overview">
-  The OrbStack K8s philosophy and what runs on K8s vs LXC vs Docker.
-</Card>
 <Card
   title="ansible-proxmox-apps"
   icon="boxes-stacked"
