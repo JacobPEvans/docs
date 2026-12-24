@@ -1,21 +1,21 @@
 ---
 title: "Apps on Proxmox"
-description: "Ansible roles that deploy the app stack on top of configured Proxmox hosts: HAProxy, Cribl Edge, Cribl Stream."
+description: "Ansible roles that deploy the general applications on top of configured Proxmox hosts."
 page_type: "repo"
 ---
 {/* projected from the authoring site; do not edit here */}
 import { RepoMeta, RepoFit } from "/snippets/repo-summary.mdx";
 
-The third tier. By the time this runs, the host is ready and the apps just need to land on it.
+The general applications of the homelab. By the time this runs, the host is ready and the apps just need to land on it.
 
 <RepoMeta language="Python" status="active" lastActive="this week" repoUrl="https://github.com/dryvist/ansible-proxmox-apps" />
 
-`ansible-proxmox-apps` deploys the app stack onto VMs and LXC containers that `tofu-proxmox`
-provisioned and `ansible-proxmox` configured. This is where the data-plane services that move
-traffic between sources and Splunk actually appear on disk.
+`ansible-proxmox-apps` deploys applications onto the VMs and LXC containers that `tofu-proxmox`
+provisioned and `ansible-proxmox` configured. The [role tree](https://github.com/dryvist/ansible-proxmox-apps/tree/develop/roles)
+lists its own roles.
 
 
-{/*Shape: linear data path, 5 nodes. Aspect ~3:1 LR.*/}
+{/*Shape: hub, 6 nodes. Aspect ~2:1 LR.*/}
 
 ```mermaid
 %%{init: {"theme":"base","look":"handDrawn","themeVariables":{"primaryColor":"#123a36","primaryTextColor":"#f4efe6","primaryBorderColor":"#4fb3a9","lineColor":"#4fb3a9","secondaryColor":"#0b1d2a","tertiaryColor":"#16293a","clusterBkg":"#08151f","clusterBorder":"#4fb3a9","fontFamily":"'Geist Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif","fontSize":"14px"}}}%%
@@ -28,34 +28,41 @@ flowchart LR
   classDef sink fill:#16293a,stroke:#f4efe6,stroke-width:2px,color:#f4efe6;
   classDef auto fill:#16293a,stroke:#f4efe6,stroke-width:1.5px,color:#f4efe6;
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
-  Gear([Source gear])
-  HA([HAProxy])
+  Hosts([Configured hosts])
+  Roles([App roles])
+  Work([Work tracking])
+  Data([Databases and object store])
+  Start([Start pages and photos])
   Edge([Cribl Edge])
-  Stream([Cribl Stream])
-  Splunk[(Splunk Enterprise)]
 
-  Gear --> HA --> Edge --> Stream --> Splunk
+  Hosts --> Roles
+  Roles --> Work
+  Roles --> Data
+  Roles --> Start
+  Roles --> Edge
 
-  class Gear,HA,Edge,Stream hop
-  class Splunk sink
+  class Hosts,Roles hop
+  class Work,Data,Start,Edge sink
 ```
 
 ## What it does
 
-- Deploys **HAProxy** as the front door for syslog and NetFlow traffic
-- Deploys **Cribl Edge** for collection and edge-side reshaping
-- Deploys **Cribl Stream** for routing, transformation, and volume reduction at intake
-- Applies pinned Cribl packs to the environment; see [observability content ownership](/observability/reference/telemetry-overview#reusable-observability-content)
-- Wires every service so traffic flows from gear → HAProxy → Cribl Edge → Cribl Stream → Splunk
+- Deploys the apps that **track work** and incidents
+- Deploys the **records** of devices and addresses
+- Deploys **databases** and the object store
+- Deploys **start pages** and the photo library
+- Deploys **Cribl Edge** for log collection, with pinned packs; see [observability content ownership](/observability/reference/telemetry-overview#reusable-observability-content)
+
+The load balancer, the web entrance, the monitoring services and the runners deploy from the repositories of their own groups.
 
 ## How it fits
 
-| Upstream | Deploys | Downstream |
-| --- | --- | --- |
-| [Proxmox config](/proxmox/apps/ansible-proxmox) hands off ready hosts | HAProxy (tcp/udp front door), Cribl Edge (collection), Cribl Stream (routing) | Cribl Stream forwards over HEC to Splunk Enterprise |
+| Upstream | Downstream |
+| --- | --- |
+| [Proxmox config](/proxmox/apps/ansible-proxmox) hands off ready hosts | People and agents use the apps; Cribl Edge sends its logs on to Cribl Stream |
 
 <RepoFit>
-This is the deploy tier. Anything that's stateful and long-running on a homelab guest lands here.
+This is the deploy tier for general applications. Each one that moves to the repository of its group leaves this repository.
 </RepoFit>
 
 
@@ -69,10 +76,10 @@ Run `ansible-proxmox` first. Hosts need their ZFS, networking, and monitoring ag
 `git clone https://github.com/dryvist/ansible-proxmox-apps && cd ansible-proxmox-apps && nix develop`
 </Step>
 <Step title="Required environment">
-The playbooks read the Cribl tokens, HAProxy stats password, and Splunk HEC tokens as environment variables.
+The [README](https://github.com/dryvist/ansible-proxmox-apps#readme) lists the inventory source and the variables that a run needs.
 </Step>
 <Step title="Run the playbook">
-`ansible-playbook -i inventory site.yml`. Re-runs converge drift only. Safe to run on a schedule.
+`ansible-playbook playbooks/site.yml`. Re-runs converge drift only. Safe to run on a schedule.
 </Step>
 </Steps>
 
