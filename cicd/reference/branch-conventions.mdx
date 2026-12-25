@@ -38,7 +38,6 @@ Setting `merge_tier` back to `standard` removes the queue ruleset in one apply; 
 | --- | --- | --- |
 | `develop` (git-flow) or `main` (trunk-flow) | The merge queue or native auto-merge | Protected; no direct pushes. |
 | `topic/<name>` | Several agents push directly | Force pushes are blocked; each push runs the fast checks. |
-| `green` | The automation App | Forward only; only the automation App moves it; no deletion. |
 | `promote/<version>` (unconverted git-flow) | The shared promotion workflow | Created at the newest release commit on `develop` that `main` lacks; accepted by the main source gate. |
 | `hotfix/<name>` (unconverted git-flow) | Unspecified in the sources | Branches from `main` and targets `main`; accepted by the main source gate. |
 
@@ -52,17 +51,7 @@ the upstream topic branch through native overrides (Nix `--override-input`, an O
 source variable, a Galaxy requirements override) that are never committed. The upstream lands
 first. Each landing is safe to deploy alone.
 
-## The branch green
-
-The branch `green` points at the newest commit of the default branch whose deferred checks and
-reviews have passed. With no deferred pull request since `green`, `green` moves to the new head at
-once. Otherwise the heavy checks for everything changed since `green` run on the new head.
-Each deferred pull request needs a MERGE verdict. Then `green` moves. If checks fail, a message
-goes to the team chat and the CI-fix agent starts. After 15 minutes, a revert pull request opens
-with `gh pr revert` (label `auto-revert`) and lands through the bot lane. A CHANGES verdict
-after merge reverts at once. `green` only moves forward, and only the automation App moves it.
-Deploys read `green`, so a red default branch never deploys. The Live at Head
-decision defines first-party references.
+The Live at Head decision defines first-party references.
 
 ## Promotion
 

@@ -46,7 +46,7 @@ size, labels, and author. It runs on the pull request and again in the queue.
 | land-first | The label `land-first` and no guarded path. | Fast checks. | Heavy checks and review. |
 | normal | Everything else. | Fast checks, review verdict, heavy checks mapped to changed paths. | — |
 | guarded | Secrets, secret-store policy, rulesets, and workflow files. Never tiny, never land-first. | Fast checks, review verdict, full suite. | — |
-| bot | Pull requests from Renovate, from release-please, and automatic reverts (label `auto-revert`). | Checks mapped to changed files. No verdict. | — |
+| bot | Pull requests from Renovate and from release-please. | Checks mapped to changed files. No verdict. | — |
 
 Low-risk files are docs and markdown, tests and fixtures, dashboards, and static content.
 Instruction files (rules, prompts, skills, agent files) are never low-risk, even when they are
@@ -77,7 +77,6 @@ Pull request control is event-driven. Fork pull requests are never armed automat
 - `preflight`: runs the heavy checks early on a hot repository's pull request.
 - `checks:deferred`: added by the gate to tiny and land-first pull requests; heavy checks and
   review happen after merge.
-- `auto-revert`: marks automatic revert pull requests.
 - `human:review`: asks for a second reader; see [Holds](#holds).
 
 ## Holds

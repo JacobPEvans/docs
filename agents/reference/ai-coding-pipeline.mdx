@@ -36,7 +36,7 @@ flowchart TB
 | **Universal config** | [Shared instructions](/agents/apps/ai-llm-prompts) | Shared rules for every AI tool |
 | **Hosted models** | Claude Code, Antigravity (`agy`), GitHub Copilot | The IDEs and CLIs that do the work |
 | **Local inference** | MLX | Apple Silicon-native model inference for typo fixes, quick edits, no cloud tokens |
-| **Extensions** | [Claude Code plugins](/agents/apps/claude-code-plugins), `claude-code-routines`, `ai-workflows`, `raycast-smart-issue` | Commands, scheduled agents, Copilot workflows, Raycast UI on top of MLX |
+| **Extensions** | [Claude Code plugins](/agents/apps/claude-code-plugins), [`.github-ai`](/cicd/apps/ai-workflows) | Commands, and the workflows that review and repair pull requests |
 
 ## Model routing
 
@@ -76,22 +76,10 @@ for how instructions, plugins, and docs are split across repositories.
   Commands, skills, hooks, agents for Claude Code. Project-specific automation.
 </Card>
 <Card
-  title="claude-code-routines"
-  icon="clock"
-  href="https://github.com/jpe-claude/claude-code-routines">
-  Scheduled remote-agent routines on Claude.ai. Cron-driven Claude tasks for GitHub ops.
-</Card>
-<Card
-  title="ai-workflows"
+  title=".github-ai"
   icon="github"
   href="https://github.com/JacobPEvans/.github-ai">
-  Reusable GitHub Copilot agentic workflows. Repo-level agent recipes.
-</Card>
-<Card
-  title="raycast-smart-issue"
-  icon="bolt"
-  href="https://github.com/JacobPEvans-ai/raycast-smart-issue">
-  Raycast extension. AI-drafted GitHub issues via a local MLX model.
+  Shared workflows that review and repair pull requests.
 </Card>
 <Card
   title="nix-ai"

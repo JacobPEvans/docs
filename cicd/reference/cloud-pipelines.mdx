@@ -11,8 +11,6 @@ a reusable workflow in [`JacobPEvans/.github-ai`](/cicd/apps/ai-workflows).
 Checks and merge follow [CI/CD policy](/cicd/reference/policy). Tasks become pull requests through
 [From task to pull request](/agents/reference/issue-to-pr-overview).
 
-The cron-driven sibling (work that runs on a schedule rather than in response to an event) is documented under [Scheduled routines](/agents/apps/scheduled-routines).
-
 {/*Shape: 2 parallel event->workflow->outcome lanes. Nodes: 6. Aspect: ~2:1 TB. Pass.*/}
 
 ```mermaid
@@ -56,12 +54,6 @@ CI failure classification and repair paths live in CI resolver.
   icon="github"
   href="/cicd/apps/ai-workflows">
   Reusable workflows, pinned prompts, the consumer-caller shape, auth + signing.
-</Card>
-<Card
-  title="Scheduled routines"
-  icon="clock"
-  href="/agents/apps/scheduled-routines">
-  The cron-driven sibling. Org-wide, no per-repo wiring.
 </Card>
 <Card
   title="From task to pull request"
