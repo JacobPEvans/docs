@@ -54,9 +54,8 @@ developed, and, importantly, a *hardened derivative of `vllm-mlx`*, not a rival
 engine. Its headline speed multipliers are author-reported and should be
 discounted. Its genuinely interesting feature is **tool-call auto-repair**: it
 detects malformed tool output and reshapes it back into a valid `tool_calls`
-structure. It also adds a prompt cache. Because it shares DNA with the current
-backend, the right move is a **scoped A/B on tool-calling reliability under
-multi-round load**. It's not a swap chasing a tokens-per-second headline.
+structure. It also adds a prompt cache. We don't use it: the main
+model on both Macs runs on oMLX.
 
 ## Tool calling is the real failure mode
 
