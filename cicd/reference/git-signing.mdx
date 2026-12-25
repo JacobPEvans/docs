@@ -53,7 +53,7 @@ only ways to land a commit that satisfies the ruleset.
 | Local Mac | `JacobPEvans` | local user | GPG (key `31652F22BF6AC286`); nix-home reads identity from a gitignored local file |
 | GitHub Actions: fixed-logic workflows (snake, `3d-contrib`, `peter-evans/create-pull-request`, release-please) | `JacobPEvans-github-actions[bot]` | default `GITHUB_TOKEN` | web-flow via the action's Contents API call |
 | Repair jobs of the shared AI workflows | `jacobpevans-openhands[bot]` | App token from the secret store | [Commits through the GitHub API](#repair-job-commits) |
-| Native cloud routines and `claude-code-action` | App identity | `github_token` | Contents API with `use_commit_signing: true` |
+| `claude-code-action` | App identity | `github_token` | Contents API with `use_commit_signing: true` |
 | GitHub bots (Renovate, release-please releases, dependabot) | the bot's GitHub identity | managed by GitHub | web-flow |
 
 Verification for any commit:
@@ -109,11 +109,8 @@ Add a row to the preceding identity table. Document operator setup in the consum
 Single source of truth. Link from other repos rather than duplicating prose.
 
 - Architecture: this page
-- Operator setup for cloud routines: `docs/CLOUD_ROUTINES_AUTH.md` in [`jpe-claude/claude-code-routines`](https://github.com/jpe-claude/claude-code-routines)
 - Local Mac identity values: a gitignored local file outside the repo, read by nix-home
 - Repair jobs: [`openhands-pr-fix.yml`](https://github.com/JacobPEvans/.github-ai/blob/main/.github/workflows/openhands-pr-fix.yml)
-- Native cloud-routine pattern:
-  [`JacobPEvans/claude-code-routines/.github/workflows/issue-solver.yml`](https://github.com/jpe-claude/claude-code-routines/blob/main/.github/workflows/issue-solver.yml)
 
 ## Where to go next
 

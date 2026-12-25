@@ -294,7 +294,11 @@
     },
     {
       "source": "/automation/repos/claude-code-routines",
-      "destination": "/agents/apps/claude-code-routines"
+      "destination": "/agents/reference/issue-to-pr-overview"
+    },
+    {
+      "source": "/agents/apps/claude-code-routines",
+      "destination": "/agents/reference/issue-to-pr-overview"
     },
     {
       "source": "/automation/repos/llm-prompt-evals",
@@ -302,7 +306,11 @@
     },
     {
       "source": "/automation/scheduled-routines/overview",
-      "destination": "/agents/apps/scheduled-routines"
+      "destination": "/agents/reference/issue-to-pr-overview"
+    },
+    {
+      "source": "/agents/apps/scheduled-routines",
+      "destination": "/agents/reference/issue-to-pr-overview"
     },
     {
       "source": "/autonomous-agents/harness-trust-tiers",
@@ -853,15 +861,8 @@
                 "group": "Repos",
                 "pages": [
                   "agents/apps/ai-llm-prompts",
-                  "agents/apps/claude-code-routines",
                   "agents/apps/llm-prompt-evals",
                   "cicd/apps/ai-workflows"
-                ]
-              },
-              {
-                "group": "Scheduled routines",
-                "pages": [
-                  "agents/apps/scheduled-routines"
                 ]
               },
               "agents/reference/issue-to-pr-overview",
