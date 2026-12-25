@@ -59,7 +59,7 @@ flowchart LR
   classDef external fill:#16293a,stroke:#e6b35a,stroke-width:2px,color:#f4efe6;
   Laptop([Laptop<br/>1× M4 Max · shared resident set])
   Large([Large-memory role<br/>Mac Studio · serial capacity])
-  Shard([Gated<br/>shard one model across both])
+  Shard([Two-Mac cluster<br/>shard one model across both])
 
   Laptop --> Large --> Shard
 
@@ -107,10 +107,9 @@ The historical tuning report is in `nix-darwin`
 
 Note that this does **not** turn two machines into one 256 GB pool. Apple
 Silicon unified memory can't be merged across a cable.
-The separate, still-gated direction is **combined capacity by sharding**. It
-means a model too big for either machine alone, run across both over a fast
-interconnect, unattended, by morning. That's a capacity win, not a speed win,
-and it remains measurement-gated. See
+The two-Mac cluster provides **combined capacity by sharding**. It runs a model
+too big for either machine alone across both Macs over Thunderbolt RDMA. No
+schedule starts it by itself.  See
 [Distributed & multi-Mac](/llm/reference/distributed) for the honest picture.
 
 ## The principles that hold across both stacks
@@ -167,7 +166,7 @@ and it remains measurement-gated. See
   title="Distributed & multi-Mac"
   icon="network-wired"
   href="/llm/reference/distributed">
-  The honest two-Mac story: combined capacity via sharding, two-workers-vs-shard, and what's measurement-gated.
+  The honest two-Mac story: combined capacity via sharding and when to run two workers instead of one sharded model.
 </Card>
 <Card
   title="Homelab GPU"

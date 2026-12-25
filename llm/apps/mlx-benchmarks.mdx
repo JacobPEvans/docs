@@ -341,7 +341,8 @@ Use the [local serving stack](/llm/reference/nix-serving-stack) for the host's
 serving setup. On the MacBook, read the gateway from `LITELLM_LOCAL_BASE_URL`.
 </Step>
 <Step title="Install and authenticate">
-`git clone https://github.com/JacobPEvans-ai/mlx-benchmarks && cd mlx-benchmarks && uv sync`. The benchmarks read `HF_TOKEN`, which needs write scope on the dataset namespace.
+`git clone https://github.com/JacobPEvans-ai/mlx-benchmarks && cd mlx-benchmarks && uv sync`.
+A local run needs no `HF_TOKEN`: the workflow publishes results after the merge.
 </Step>
 <Step title="Run a smoke benchmark">
 Point `lm-eval` at the local endpoint:
@@ -356,8 +357,9 @@ BASE="${LITELLM_LOCAL_BASE_URL%/}/v1/chat/completions"
 </Step>
 <Step title="Publish (dry-run first)">
 `.venv/bin/mlx-bench-publish ./run-output/<model-dir>/results_*.json --kind lm-eval --suite
-reasoning --dry-run` validates the envelope locally against `schema.json`. Drop `--dry-run` to
-push to the HF dataset.
+reasoning --dry-run` validates the envelope locally against `schema.json`. Keep `--dry-run` for
+local checks, then place the files in `published/pending/RUN/` of `mlx-benchmarks` and open a
+pull request so the workflow publishes them after merge.
 </Step>
 <Step title="View results">
 Open the [HF Space viewer](https://huggingface.co/spaces/JacobPEvans/mlx-benchmarks-viewer). It auto-loads every published shard.

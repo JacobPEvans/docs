@@ -249,8 +249,9 @@ could derive them once and assert
 the result, but that only covers the config it was built with. Models and modes
 change while the host runs, and rebuilding to swap a model is exactly the
 friction the stack avoids. So the safety lives at runtime, at two enforcement
-points. Neither needs a `darwin-rebuild`. Swapping a model or switching mode is
-as cheap as changing a model in a proxy router.
+points. Neither needs a `darwin-rebuild`. Switch between normal serving and cluster
+mode with `mac-cluster on` and `mac-cluster off`, which stop the normal model
+servers on both Macs before loading the cluster.
 
 ### One budget input per host, per mode
 
