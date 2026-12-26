@@ -25,12 +25,12 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
-          node-version: '20'
+          node-version: '24'
 
       - name: Install Mintlify CLI
         run: |
           # renovate: datasource=npm depName=mint
-          MINT_VERSION="4.3.176"
+          MINT_VERSION="4.3.200"
           npm install --global "mint@${MINT_VERSION}"
 
       - name: Check for broken internal links
