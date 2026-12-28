@@ -87,7 +87,7 @@ and `jpe-ansible`. A scheduled self-hosted workflow in
 
 ## Schedule and grouping
 
-For third-party updates, the shared schedule is Saturday 00:00–05:59 in `America/Indiana/Indianapolis`.
+For third-party updates, the shared schedule is every day 00:00–05:59 UTC.
 Renovate's built-in `group:allNonMajor` opens one pull request per repository for minor, patch, and digest
 updates; each major update opens its own pull request. A first-party dependency update opens its own pull
 request at any time.
@@ -95,16 +95,17 @@ The shared preset sets `prCreation` to `not-pending`, so Renovate waits for
 branch status checks to finish before it creates a pull request.
 
 The shared preset sets `internalChecksFilter` to `strict`. Its default is
-`minimumReleaseAge: "3 days"` before Renovate proposes a dependency update.
+`minimumReleaseAge: "7 days"` before Renovate proposes a dependency update.
 Vulnerability alerts keep a one-day hold.
 
 | Update | Release-age hold | Merge policy |
 | --- | --- | --- |
-| Minor, patch, digest, and pin updates | 3 days | Auto-merge after required checks pass |
+| Minor, patch, digest, and pin updates | 7 days | Auto-merge after required checks pass |
 | Major updates | 3 days | Manual; third-party majors carry `update:major` and `dep:review` |
 | Trusted-organization updates | None; 3 days for a major | Auto-merge after required checks pass |
 | First-party updates from the listed owners | None | Auto-merge after required checks pass; open at any time |
 | Vulnerability alerts | 1 day | Auto-merge after required checks pass; alerts may open at any time |
+| Images that Molecule scenarios run (`geerlingguy/docker-*`, `trfore/docker-*`) | One grouped pull request on the first day of each month | Carries `human:review`: a second reader reads the new image, then takes the label off |
 
 Renovate performs each automatic merge itself: `platformAutomerge` is `false`. Major updates stay manual in
 `dryvist/ansible-*` and `jpe-nix/nix-ai`, whatever the package.
