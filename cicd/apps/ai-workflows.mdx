@@ -34,7 +34,7 @@ The tables show the workflows that review, repair and report. Work starts from a
 | --- | --- |
 | `openhands-pr-fix.yml` | Makes one pull request mergeable: conflicts, failed checks and review comments |
 | `cc-ci-fix.yml`, `cc-ci-fix-oidc.yml`, `cc-conflict-fix.yml`, `cc-pr-review-responder.yml`, `suite-ci.yml` | Entry points that call `openhands-pr-fix.yml` for one kind of problem |
-| `pr-reconcile.yml` | Updates branches, labels conflicts and starts a repair, without a model |
+| `pr-reconcile-sweep.yml` | Updates branches and labels conflicts in all repositories on a schedule, without a model |
 | `thread-triage.yml` | Sorts the open review threads with a small model |
 | `review-thread-resolver.yml` | Resolves threads of review bots that a later commit settled |
 
