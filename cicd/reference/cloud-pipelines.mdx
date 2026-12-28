@@ -42,7 +42,7 @@ flowchart TB
 | --- | --- | --- |
 | `pull_request` opened or updated | `_ai-merge-gate.yml` | Reviews and one required check |
 | Failed `CI Gate` on a pull request | `cc-ci-fix.yml` | A signed commit that fixes the failure |
-| Push to the base branch | `pr-reconcile.yml` | Open pull requests updated; conflicts labelled and repaired |
+| Schedule in `.github-ai` | `pr-reconcile-sweep.yml` | Open pull requests updated; conflicts labelled |
 
 CI failure classification and repair paths live in CI resolver.
 
