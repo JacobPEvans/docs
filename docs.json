@@ -189,6 +189,14 @@
       "destination": "/about/reference/jacob"
     },
     {
+      "source": "/about-me",
+      "destination": "/about/reference/jacob"
+    },
+    {
+      "source": "/about/reference/resume",
+      "destination": "/about/reference/jacob"
+    },
+    {
       "source": "/about/reef",
       "destination": "/about/reference/reef"
     },
@@ -755,6 +763,10 @@
   "navbar": {
     "links": [
       {
+        "label": "About Me",
+        "href": "/about/reference/jacob"
+      },
+      {
         "label": "Profile",
         "href": "https://github.com/JacobPEvans"
       },
@@ -1057,8 +1069,7 @@
             "pages": [
               "about/reference/homelab",
               "about/reference/jacob",
-              "about/reference/reef",
-              "about/reference/resume"
+              "about/reference/reef"
             ]
           },
           {
@@ -1071,7 +1082,16 @@
           }
         ]
       }
-    ]
+    ],
+    "global": {
+      "anchors": [
+        {
+          "anchor": "About Me",
+          "icon": "user",
+          "href": "/about/reference/jacob"
+        }
+      ]
+    }
   },
   "footer": {
     "socials": {

@@ -19,7 +19,7 @@ This file follows the [llms.txt](https://llmstxt.org/) convention. The content o
 
 ## About
 
-- [About Jacob](https://docs.jacobpevans.com/about/jacob)
+- [About Me](https://docs.jacobpevans.com/about-me): work history, certifications, and life after hours.
 - [Homelab](https://docs.jacobpevans.com/about/homelab)
 - [Reef tank](https://docs.jacobpevans.com/about/reef)
 
