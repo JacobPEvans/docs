@@ -53,6 +53,10 @@
       "destination": "/infrastructure/overview"
     },
     {
+      "source": "/",
+      "destination": "/about/reference/introduction"
+    },
+    {
       "source": "/networking",
       "destination": "/networking/reference/vmid-network-tiers"
     },
