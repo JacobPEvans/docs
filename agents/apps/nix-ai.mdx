@@ -155,8 +155,8 @@ and [renderer](https://github.com/jpe-nix/nix-ai/blob/develop/modules/codex/sett
 A repository attaches on-demand servers through its skill groups instead of listing
 them by hand. `programs.agentSkills.groupMcpServers` maps a group to server names
 (default `homelab` → `zammad`; `ai` → `fabric`, `grep`, `time`, `token-meter`). The
-shared `authoring` category includes the `agent-builder` and `skill-builder`
-skills for distribution to each supported harness. The `sdlc` category holds the
+shared `authoring` category includes the `skill-builder` skill for distribution
+to each supported harness. The `sdlc` category holds the
 planning, goal, design, implementation, testing, verification and review skills.
 Every session lists it, and the model can invoke its skills (such as
 `goal-prompt`, `plan`, `craft-goal` and `orchestrate`) without a manual command; see

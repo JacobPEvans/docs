@@ -1,10 +1,10 @@
 ---
 title: "CodeQL resolution"
-description: "CodeQL alerts are a separate gate from CI checks. /resolve-codeql is the skill that closes them automatically so /ship can complete."
+description: "CodeQL alerts are a separate gate from CI checks. /finalize-pr counts and fixes open alerts before a pull request counts as ready."
 page_type: "how-to"
 ---
 {/* projected from the authoring site; do not edit here */}
-CodeQL is not in `statusCheckRollup`. If you only check CI, you miss the CodeQL gate. `/resolve-codeql` fixes that.
+CodeQL is not in `statusCheckRollup`. If you only check CI, you miss the CodeQL gate.
 
 CodeQL is GitHub's static-analysis security scanner. It runs on every PR via the `Analyze (actions)`
 or `Analyze (javascript)` jobs (depending on what's enabled for the repo). When it finds a
@@ -24,27 +24,17 @@ gh api repos/<owner>/<repo>/code-scanning/alerts \
 
 If the result is non-zero, the PR is **not** ready, regardless of what CI says.
 
-## What `/resolve-codeql` does
-
-`/finalize-pr` invokes `/resolve-codeql fix` when alerts exist:
+## What `/finalize-pr` does with alerts
 
 <Steps>
-<Step title="Enumerate alerts">
-Lists each open alert with its rule ID and severity, then shows its file and line.
+<Step title="Count open alerts">
+With the code-scanning query in `gh-cli-patterns`.
 </Step>
-<Step title="Classify">
-For each alert: is it a real vulnerability, an intentional pattern that should be suppressed, or a false positive?
+<Step title="Fix each one">
+Then validate locally.
 </Step>
-<Step title="Fix or suppress">
-Real → patch the code with a fix that addresses the rule. Intentional → add a CodeQL inline
-suppression with a justification comment. False positive → dismiss via the API with `"reason":
-"false positive"`.
-</Step>
-<Step title="Push the fix commit">
-Signed via the App installation token, attributed to `JacobPEvans-claude[bot]`.
-</Step>
-<Step title="Re-run CodeQL">
-The push triggers a fresh CodeQL run automatically. Wait for it to complete before re-querying alert state.
+<Step title="Check again">
+The count must be `0` before the pull request is handed off.
 </Step>
 </Steps>
 
@@ -64,12 +54,6 @@ for a PR to be considered ready.
 
 CodeQL runs are slower than most CI checks, often 2–5 minutes after a push.
 
-## What `/resolve-codeql` does not do
-
-- **Won't dismiss real alerts as false positive.** Dismissals require justification and are reserved for genuine FPs.
-- **Won't turn off a CodeQL query.** Adjusting the CodeQL config is a deliberate operator change.
-- **Won't loop indefinitely.** Capped at 3 fix attempts per PR per invocation. Beyond that, it surfaces the unfixed alerts for the operator.
-
 ## Where to go next
 
 <CardGroup>
@@ -77,19 +61,13 @@ CodeQL runs are slower than most CI checks, often 2–5 minutes after a push.
   title="/ship and /finalize-pr"
   icon="ship"
   href="/agents/apps/ship-and-finalize">
-  The orchestrator that invokes `/resolve-codeql` when alerts exist.
+  The orchestrator that fixes CodeQL alerts when they exist.
 </Card>
 <Card
   title="claude-code-plugins"
   icon="plug"
   href="/agents/apps/claude-code-plugins">
-  The plugin home for `/resolve-codeql` and the rest of the toolchain.
-</Card>
-<Card
-  title="Source: codeql-resolver"
-  icon="github"
-  href="https://github.com/JacobPEvans-ai/claude-code-plugins/tree/main/codeql-resolver">
-  The full plugin source.
+  The plugin home for `/finalize-pr` and the rest of the toolchain.
 </Card>
 <Card
   title="GitHub CodeQL docs"

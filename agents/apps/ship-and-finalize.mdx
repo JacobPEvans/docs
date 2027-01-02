@@ -63,7 +63,7 @@ flowchart LR
 | Phase | What it owns |
 | --- | --- |
 | 1. Discover | Resolve which PR or PRs to act on (current branch, all, or org-wide) |
-| 2. Resolve loop | Start CI monitor in background; in parallel: invoke `/resolve-codeql fix`, `/resolve-pr-threads`, merge-conflict resolution; once CI completes, run `/simplify` once on the cumulative changes |
+| 2. Resolve loop | Start CI monitor in background; in parallel: fix open CodeQL alerts, invoke `/resolve-pr-threads`, merge-conflict resolution; once CI completes, run `/simplify` once on the cumulative changes |
 | 3. Verify gate | Re-query live GitHub state: `state`, `mergeable`, `statusCheckRollup.state`, all `reviewThreads.isResolved`, CodeQL alert count. [CI/CD policy](/cicd/reference/policy) assigns the checks |
 | 4. Update metadata | A subagent updates PR title, description, linked issues |
 | 5. Report ready | Emit the canonical PR status block |
@@ -79,8 +79,7 @@ flowchart LR
 ## Subagents in the call chain
 
 ```text
-/ship → /finalize-pr → /resolve-codeql fix
-                     → /resolve-pr-threads → superpowers:receiving-code-review
+/ship → /finalize-pr → /resolve-pr-threads → superpowers:receiving-code-review
                      → /simplify
                      → haiku subagent (PR metadata update)
                      → background CI monitor (Task tool)
@@ -103,7 +102,7 @@ Each subagent runs scoped to its task and reports back. The orchestrator re-veri
   title="CodeQL resolution"
   icon="shield-check"
   href="/agents/apps/codeql-resolution">
-  Why CodeQL is fixed separately from CI checks, and what `/resolve-codeql` does.
+  Why CodeQL is fixed separately from CI checks, and what `/finalize-pr` does with alerts.
 </Card>
 <Card
   title="claude-code-plugins"
