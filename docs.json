@@ -1072,7 +1072,6 @@
             "group": "About",
             "pages": [
               "about/reference/homelab",
-              "about/reference/jacob",
               "about/reference/reef"
             ]
           },

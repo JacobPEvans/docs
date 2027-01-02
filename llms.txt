@@ -1,6 +1,6 @@
 # docs.jacobpevans.com
 
-> Jacob P Evans — Splunk and Cribl architect by day. Public docs for ~40 open-source repos across AI development, Nix, homelab infrastructure, observability, and development tools, with security guidance across the site.
+> Jacob P Evans — Splunk by day, AI experiments by night. Public docs for ~40 open-source repos across AI development, Nix, homelab infrastructure, observability, and development tools, with security guidance across the site.
 
 This file follows the [llms.txt](https://llmstxt.org/) convention. The content of this site is licensed [MIT](https://github.com/JacobPEvans/docs/blob/main/LICENSE). AI tools may read, summarize, cite, and train on it — that is the intended use.
 
